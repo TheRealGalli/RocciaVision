@@ -23,7 +23,7 @@
 
 # Roccia Vision
 
-[**Download Vision 0.8.0**](https://github.com/TheRealGalli/roccia-vision/releases/download/v0.8.0/RocciaVision.zip) · [Roccia MCP](https://github.com/TheRealGalli/roccia-mcp) · [Choose modules](https://rocciamcp.com/modules.html) · [Roccia Audio](https://github.com/TheRealGalli/RocciaAudio) · [What’s new in 0.8.0](CHANGELOG.md)
+[**Download Vision 0.8.0**](https://github.com/TheRealGalli/RocciaVision/releases/download/v0.8.0/RocciaVision.zip) · [Roccia MCP](https://github.com/TheRealGalli/roccia-mcp) · [Choose modules](https://rocciamcp.com/modules.html) · [Roccia Audio](https://github.com/TheRealGalli/RocciaAudio) · [What’s new in 0.8.0](CHANGELOG.md)
 
 **An open-source engine for 3D design, physics, particle animation and film. Run it locally, with or without AI.**
 
@@ -89,7 +89,7 @@ through an exploded view, a deformation and a shot. The output depends on what y
 
 Open Claude Code, Codex or another AI client that supports local MCP servers. Try this request.
 
-> Install [Roccia Vision](https://github.com/TheRealGalli/roccia-vision) following AGENTS.md, check that it works
+> Install [Roccia Vision](https://github.com/TheRealGalli/RocciaVision) following AGENTS.md, check that it works
 > and draw my first shape.
 
 Then try one of these.
