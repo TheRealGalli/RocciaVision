@@ -1,0 +1,34 @@
+{
+  "action": "init",
+  "name": "main",
+  "actor": "regia",
+  "role": "director",
+  "expectedRevision": 0,
+  "version": "v1",
+  "fps": 24,
+  "sampleRate": 48000,
+  "start": 0.25,
+  "duration": 4,
+  "timing": {
+    "schema": "roccia.timing/1",
+    "source": {"by": "studio muto", "version": "v1"},
+    "seconds": 4.25,
+    "bpm": 120,
+    "beatsPerBar": 4,
+    "offset": 0.25,
+    "sections": [
+      {"name": "ingresso", "from": 0.25, "to": 2.25},
+      {"name": "apertura", "from": 2.25, "to": 4.25}
+    ],
+    "hits": {"kick": [[0.25, 1], [1.25, 0.6], [2.25, 1], [3.25, 0.75]]},
+    "signals": {"energy": {"fps": 2, "values": [0,0.2,0.4,0.6,0.8,1,0.8,0.6,0.4,0]}}
+  },
+  "budget": {"maxFrames": 120, "maxEvents": 64, "maxBytes": 10485760},
+  "clips": [
+    {"id": "a", "label": "Radente", "from": 0, "to": {"section": "apertura"}},
+    {"id": "b", "label": "Rotazione", "from": {"bar": 1}, "to": 4}
+  ],
+  "events": [
+    {"id": "apri", "label": "Apertura delle parti", "at": {"hit": "kick", "index": 2}}
+  ]
+}

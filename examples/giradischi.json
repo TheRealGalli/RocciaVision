@@ -1,0 +1,341 @@
+{
+ "size": [
+  1080,
+  1350
+ ],
+ "note": "giradischi da vicino, luce radente",
+ "camera": {
+  "from": [
+   -1.75,
+   1.95,
+   3.75
+  ],
+  "to": [
+   0.5,
+   -0.02,
+   0.0
+  ],
+  "lens": 46
+ },
+ "light": {
+  "ambient": {
+   "top": "#3a3a40",
+   "side": "#17161a",
+   "bottom": "#0b0a0a"
+  },
+  "lights": [
+   {
+    "at": [
+     3.6,
+     2.6,
+     -4.2
+    ],
+    "to": [
+     0,
+     0,
+     0
+    ],
+    "size": [
+     1.4,
+     3.6
+    ],
+    "color": "#fff0dc",
+    "power": 12
+   },
+   {
+    "at": [
+     -4.5,
+     3.2,
+     0.5
+    ],
+    "to": [
+     0,
+     0,
+     0
+    ],
+    "size": [
+     1.2,
+     3
+    ],
+    "color": "#c9dcff",
+    "power": 6
+   },
+   {
+    "at": [
+     0,
+     4.5,
+     2
+    ],
+    "to": [
+     0,
+     0,
+     0
+    ],
+    "size": [
+     2.5,
+     1
+    ],
+    "color": "#ffffff",
+    "power": 3
+   }
+  ]
+ },
+ "exposure": 1.5,
+ "fog": {
+  "color": "#0d0b0c",
+  "density": 0.03,
+  "from": 4
+ },
+ "glow": {
+  "amount": 0.2,
+  "from": 0.8
+ },
+ "bounces": 2,
+ "objects": [
+  {
+   "name": "tavolo",
+   "shape": "plane",
+   "at": [
+    0,
+    -0.52,
+    0
+   ],
+   "material": {
+    "color": "#0e0c0c",
+    "rough": 0.35,
+    "coat": 0.2
+   }
+  },
+  {
+   "name": "base",
+   "shape": "box",
+   "size": [
+    4.3,
+    0.34,
+    3.5
+   ],
+   "round": 0.05,
+   "at": [
+    0.35,
+    -0.33,
+    0
+   ],
+   "material": "wood"
+  },
+  {
+   "name": "piatto",
+   "shape": "cylinder",
+   "r": 1.52,
+   "h": 0.1,
+   "round": 0.02,
+   "at": [
+    0,
+    -0.1,
+    0
+   ],
+   "material": "silver"
+  },
+  {
+   "name": "disco",
+   "op": "subtract",
+   "at": [
+    0,
+    -0.02,
+    0
+   ],
+   "rotate": [
+    0,
+    "-t*200",
+    0
+   ],
+   "material": {
+    "color": "#0c0c0e",
+    "rough": 0.3,
+    "metal": 0.4,
+    "coat": 0.35,
+    "bump": "0.0007*sin(length(x,z)*300)*smooth(0.56,0.6,length(x,z))*(1-smooth(1.4,1.42,length(x,z)))+0.0012*pulse(length(x,z)-0.93,0.006)"
+   },
+   "items": [
+    {
+     "shape": "cylinder",
+     "r": 1.46,
+     "h": 0.045,
+     "round": 0.015
+    },
+    {
+     "shape": "cylinder",
+     "r": 0.02,
+     "h": 1
+    }
+   ]
+  },
+  {
+   "name": "etichetta",
+   "shape": "cylinder",
+   "r": 0.5,
+   "h": 0.05,
+   "round": 0.004,
+   "at": [
+    0,
+    -0.018,
+    0
+   ],
+   "rotate": [
+    0,
+    "-t*200",
+    0
+   ],
+   "material": {
+    "color": {
+     "stops": [
+      [
+       0,
+       "#a3121b"
+      ],
+      [
+       0.45,
+       "#a3121b"
+      ],
+      [
+       0.5,
+       "#e8dcc4"
+      ],
+      [
+       0.55,
+       "#e8dcc4"
+      ],
+      [
+       0.6,
+       "#a3121b"
+      ],
+      [
+       1,
+       "#7c0d14"
+      ]
+     ],
+     "by": "length(x,z)*2+0.25*step(0.35,abs(sin(atan2(z,x)*1.5)))*step(length(x,z),0.2)"
+    },
+    "rough": 0.85,
+    "coat": 0
+   }
+  },
+  {
+   "name": "perno",
+   "shape": "capsule",
+   "a": [
+    0,
+    -0.05,
+    0
+   ],
+   "b": [
+    0,
+    0.07,
+    0
+   ],
+   "r": 0.018,
+   "material": "chrome"
+  },
+  {
+   "name": "torretta",
+   "shape": "cylinder",
+   "r": 0.2,
+   "h": 0.34,
+   "round": 0.03,
+   "at": [
+    1.95,
+    0,
+    -1.05
+   ],
+   "material": "steel"
+  },
+  {
+   "name": "braccio",
+   "shape": "tube",
+   "points": [
+    [
+     1.95,
+     0.2,
+     -1.35
+    ],
+    [
+     1.95,
+     0.22,
+     -0.9
+    ],
+    [
+     1.9,
+     0.2,
+     0.1
+    ],
+    [
+     1.62,
+     0.15,
+     0.62
+    ],
+    [
+     1.16,
+     0.075,
+     0.86
+    ]
+   ],
+   "r": 0.032,
+   "material": "chrome"
+  },
+  {
+   "name": "contrappeso",
+   "shape": "cylinder",
+   "r": 0.12,
+   "h": 0.24,
+   "round": 0.02,
+   "rotate": [
+    90,
+    0,
+    0
+   ],
+   "at": [
+    1.95,
+    0.2,
+    -1.45
+   ],
+   "material": "iron"
+  },
+  {
+   "name": "testina",
+   "shape": "box",
+   "size": [
+    0.13,
+    0.06,
+    0.3
+   ],
+   "round": 0.015,
+   "at": [
+    1.07,
+    0.05,
+    0.93
+   ],
+   "rotate": [
+    4,
+    62,
+    0
+   ],
+   "material": {
+    "color": "#d9a441",
+    "metal": 1,
+    "rough": 0.25
+   }
+  },
+  {
+   "name": "manopola",
+   "shape": "cylinder",
+   "r": 0.13,
+   "h": 0.12,
+   "round": 0.02,
+   "at": [
+    2.1,
+    -0.12,
+    1.35
+   ],
+   "material": "steel"
+  }
+ ]
+}

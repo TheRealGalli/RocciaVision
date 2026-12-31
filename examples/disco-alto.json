@@ -1,0 +1,200 @@
+{
+ "size": [
+  1080,
+  1350
+ ],
+ "note": "lo stesso cerchio: il disco visto dall'alto",
+ "camera": {
+  "from": [
+   "0.9-0.5*p",
+   6.3,
+   "2.2-0.6*p"
+  ],
+  "to": [
+   0,
+   0,
+   0
+  ],
+  "lens": 50
+ },
+ "light": {
+  "ambient": {
+   "top": "#3a3a40",
+   "side": "#17161a",
+   "bottom": "#0b0a0a"
+  },
+  "lights": [
+   {
+    "at": [
+     3.2,
+     5.6,
+     -4.2
+    ],
+    "to": [
+     0,
+     0,
+     0
+    ],
+    "size": [
+     3.2,
+     3.2
+    ],
+    "color": "#fff0dc",
+    "power": 10
+   },
+   {
+    "at": [
+     -3.4,
+     5.6,
+     3.4
+    ],
+    "to": [
+     0,
+     0,
+     0
+    ],
+    "size": [
+     2.2,
+     3
+    ],
+    "color": "#c9dcff",
+    "power": 8
+   },
+   {
+    "at": [
+     -5,
+     2,
+     -2
+    ],
+    "to": [
+     0,
+     0,
+     0
+    ],
+    "size": [
+     1,
+     4
+    ],
+    "color": "#ffffff",
+    "power": 8
+   }
+  ]
+ },
+ "exposure": 2.1,
+ "glow": {
+  "amount": 0.15,
+  "from": 0.8
+ },
+ "objects": [
+  {
+   "name": "cerchio",
+   "op": "subtract",
+   "at": [
+    0,
+    -0.02,
+    0
+   ],
+   "rotate": [
+    0,
+    "-t*200",
+    0
+   ],
+   "material": {
+    "color": "#0c0c0e",
+    "rough": 0.3,
+    "metal": 0.4,
+    "coat": 0.35,
+    "bump": "0.0007*sin(length(x,z)*300)*smooth(0.56,0.6,length(x,z))*(1-smooth(1.4,1.42,length(x,z)))+0.0012*pulse(length(x,z)-0.93,0.006)"
+   },
+   "items": [
+    {
+     "shape": "cylinder",
+     "r": 1.46,
+     "h": 0.045,
+     "round": 0.015
+    },
+    {
+     "shape": "cylinder",
+     "r": 0.02,
+     "h": 1
+    }
+   ]
+  },
+  {
+   "name": "etichetta",
+   "shape": "cylinder",
+   "r": 0.5,
+   "h": 0.05,
+   "round": 0.004,
+   "at": [
+    0,
+    -0.018,
+    0
+   ],
+   "rotate": [
+    0,
+    "-t*200",
+    0
+   ],
+   "material": {
+    "color": {
+     "stops": [
+      [
+       0,
+       "#a3121b"
+      ],
+      [
+       0.45,
+       "#a3121b"
+      ],
+      [
+       0.5,
+       "#e8dcc4"
+      ],
+      [
+       0.55,
+       "#e8dcc4"
+      ],
+      [
+       0.6,
+       "#a3121b"
+      ],
+      [
+       1,
+       "#7c0d14"
+      ]
+     ],
+     "by": "length(x,z)*2+0.25*step(0.35,abs(sin(atan2(z,x)*1.5)))*step(length(x,z),0.2)"
+    },
+    "rough": 0.85,
+    "coat": 0
+   }
+  },
+  {
+   "name": "perno",
+   "shape": "capsule",
+   "a": [
+    0,
+    -0.05,
+    0
+   ],
+   "b": [
+    0,
+    0.07,
+    0
+   ],
+   "r": 0.018,
+   "material": "chrome"
+  },
+  {
+   "name": "bordo",
+   "shape": "torus",
+   "R": 1.5,
+   "r": 0.035,
+   "material": {
+    "preset": "silver",
+    "rough": 0.3
+   }
+  }
+ ]
+}

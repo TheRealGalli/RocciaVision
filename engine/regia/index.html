@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roccia Vision · Regia</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><strong><i>R</i> ROCCIA <b>VISION</b></strong><span>REGIA &nbsp; / &nbsp; 06</span><small id="status">● &nbsp; LOCALE</small></header>
+<main>
+<section>
+<div class="top"><h1 id="title">Monitor</h1><div id="buttons"></div></div>
+<div id="monitor"><img id="image" alt="Provino in sei quadri" hidden><video controls playsinline preload="auto" hidden></video><p id="blank">Crea il primo provino</p></div>
+<div class="line"><span id="spec"></span><span id="inspect"></span></div>
+<div class="sound">
+<div class="line"><button id="listen">▶ &nbsp; Ascolta</button><strong id="track"></strong><output id="tc"></output></div>
+<canvas id="wave" role="img" aria-label="Colpi della cassa e del rullante. Seleziona un punto per ascoltarlo"></canvas>
+<div class="line"><span id="begin"></span><span id="beat"></span><span id="end"></span></div>
+</div>
+<audio></audio>
+<div id="passes"></div>
+<div class="line"><h2>Prese e montaggi</h2><button id="reload">Aggiorna ↻</button></div>
+<div id="list"></div>
+</section>
+<aside>
+<nav><button class="active" id="make">Ripresa</button><button id="cut">Montaggio</button></nav>
+<form id="take">
+<label>Modello di scena<select id="template"></select></label>
+<label id="modelLabel" hidden>GLB, STL, PLY o RVP · fino a 32 MB<input type="file" id="model" accept=".glb,.stl,.ply,.rvp"></label>
+<div class="two"><label>Camera<select id="camera"></select></label><label>Esposizione<input type="number" step=".05" min=".2" max="2" value="1.05" id="light"></label></div>
+<details id="geometry"><summary>Geometria e movimento</summary><div id="params"></div><details><summary>Ricetta JSON</summary>
+<p>Modifica i parametri della nuova presa. Puoi cambiare anche posizioni, vincoli e luci del modello.</p>
+<textarea id="recipe" spellcheck="false" aria-label="Ricetta JSON"></textarea></details><button type="button" id="reset">Ripristina modello</button></details>
+<hr>
+<label>Brano e versione<select id="song"></select></label>
+<details><summary>Importa da Roccia MCP</summary>
+<select id="imports" aria-label="Mix già renderizzati"></select><button type="button" class="job" id="import">Importa mix e partitura</button>
+</details>
+<div class="two"><label>Inizio · s<input type="number" id="start" min="0" step="any" value="0" required></label>
+<label>Durata · s<input type="number" id="duration" min="1" max="60" step="any" value="6" required></label></div>
+<label>Accento musicale<select id="cue"></select></label>
+<hr>
+<label>Formato<select id="size"><option value="576,720">4 ∶ 5 &nbsp; · &nbsp; 576 × 720</option><option value="576,1024">9 ∶ 16 &nbsp; · &nbsp; 576 × 1024</option><option value="960,540">16 ∶ 9 &nbsp; · &nbsp; 960 × 540</option><option value="720,1280">9 ∶ 16 &nbsp; · &nbsp; 720 × 1280</option><option value="1080,1920">9 ∶ 16 &nbsp; · &nbsp; 1080 × 1920</option></select></label>
+<div class="two"><label>Particelle<select id="count"><option value="16384">16.384</option><option value="65536" selected>65.536</option><option value="131072">131.072</option><option value="262144">262.144</option></select></label>
+<label>Fotogrammi / s<select id="fps"><option>24</option><option>25</option><option selected>30</option></select></label></div>
+<div class="two"><button class="job primary" value="proof">Provino</button><button class="job" value="render">Crea MP4</button></div>
+</form>
+<form id="edit" hidden>
+<h2>Stacchi sul brano</h2><p>Apri una presa e aggiungila alla sequenza. Scegli il fotogramma finale di ciascun taglio. Le prese dello stesso estratto restano sincronizzate.</p>
+<button type="button" id="add">＋ &nbsp; Aggiungi presa aperta</button>
+<div id="timeline"></div><button class="job primary" id="export">Monta MP4</button></form>
+<progress max="1" value="0" hidden></progress><p id="message" aria-live="polite"></p>
+<div id="files"></div>
+</aside>
+</main><script src="app.js"></script>
+</body></html>

@@ -1,0 +1,57 @@
+{
+ "size": [
+  1080,
+  1350
+ ],
+ "fps": 30,
+ "duration": {
+  "bar": 5
+ },
+ "note": "cerchi: luna, disco, rosa, luna",
+ "music": {
+  "bpm": 96
+ },
+ "shots": [
+  {
+   "scene": "luna-piena"
+  },
+  {
+   "scene": "disco-alto",
+   "from": {
+    "bar": 1,
+    "beat": 1
+   },
+   "enter": {
+    "seconds": 1.25,
+    "force": 30
+   }
+  },
+  {
+   "scene": "rosa-alto",
+   "from": {
+    "bar": 2,
+    "beat": 3
+   },
+   "enter": {
+    "seconds": 1.25,
+    "force": 30
+   }
+  },
+  {
+   "scene": "luna-piena",
+   "from": {
+    "bar": 4
+   },
+   "enter": {
+    "seconds": 1.25,
+    "force": 30
+   }
+  }
+ ],
+ "push": 0,
+ "marks": {
+  "count": 46000,
+  "glow": 0.2
+ },
+ "loop": true
+}

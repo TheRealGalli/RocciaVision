@@ -1,0 +1,195 @@
+{
+ "note": "A packet of rolling papers. Name and artwork are invented. \"print\" puts drawings on the sides; \"model\" says how the .glb is made.",
+ "size": [1350,1080],
+ "camera": {
+  "from": [1.3,1.5,5],
+  "to": [0,0.22,0],
+  "lens": 58
+ },
+ "light": {
+  "ambient": {
+   "top": "#7a756d",
+   "side": "#4a453f",
+   "bottom": "#33291f"
+  },
+  "lights": [
+   {
+    "at": [-4,5,4],
+    "size": [3.4,3.4],
+    "color": "#fff1de",
+    "power": 10
+   },
+   {
+    "at": [5,2.4,2],
+    "size": [1.2,4.5],
+    "color": "#cfe0ff",
+    "power": 5
+   },
+   {
+    "at": [1,4,-5],
+    "size": [5,1.1],
+    "color": "#ffffff",
+    "power": 9
+   },
+   {
+    "at": [-3.4,-0.4,5.2],
+    "size": [2.6,2.2],
+    "color": "#ffe2b8",
+    "power": 3.2,
+    "fade": 0.8,
+    "shadow": false
+   }
+  ]
+ },
+ "exposure": 1.35,
+ "fog": {
+  "color": "#101416",
+  "density": 0.02
+ },
+ "model": {
+  "metres": 0.11,
+  "origin": "base",
+  "faces": 3000,
+  "texture": 2048
+ },
+ "parts": {
+  "card": {
+   "shape": "box",
+   "size": [2.2,0.5,0.022],
+   "round": 0.008
+  }
+ },
+ "objects": [
+  {
+   "name": "floor",
+   "shape": "plane",
+   "at": [0,-0.531,0],
+   "material": {
+    "color": "#2a3234",
+    "rough": 0.32
+   }
+  },
+  {
+   "name": "packet",
+   "shape": "box",
+   "size": [2.2,1.06,0.17],
+   "round": 0.014,
+   "material": {
+    "color": "#0e2e2f",
+    "rough": 0.42,
+    "coat": 0.35
+   },
+   "print": [
+    {
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1100\" height=\"530\" viewBox=\"0 0 1100 530\"><rect width=\"1100\" height=\"530\" fill=\"#0e2e2f\"/><path d=\"M0 300L1100 250L1100 254L0 303Z\" fill=\"#1d5a55\"/><path d=\"M0 326L1100 280L1100 285L0 329.6Z\" fill=\"#1d5a55\"/><path d=\"M0 352L1100 310L1100 316L0 356.2Z\" fill=\"#1d5a55\"/><path d=\"M0 378L1100 340L1100 347L0 382.8Z\" fill=\"#1d5a55\"/><path d=\"M0 404L1100 370L1100 378L0 409.4Z\" fill=\"#1d5a55\"/><path d=\"M0 430L1100 400L1100 409L0 436Z\" fill=\"#1d5a55\"/><path d=\"M0 456L1100 430L1100 440L0 462.6Z\" fill=\"#1d5a55\"/><path d=\"M0 482L1100 460L1100 471L0 489.2Z\" fill=\"#1d5a55\"/><path d=\"M0 508L1100 490L1100 502L0 515.8Z\" fill=\"#1d5a55\"/><path d=\"M963.7 224.4L934.1 296.2L872.5 343.5L795.6 353.7L723.8 324.1L676.5 262.5L666.3 185.6L695.9 113.8L757.5 66.5L834.4 56.3L906.2 85.9L953.5 147.5Z\" fill=\"#f3e7cf\"/><path d=\"M989.9 225.8L944.2 281.7L875.6 303.9L805.9 285.6L757.1 232.5L744.8 161.4L772.9 95L832.5 54.3L904.6 52.2L966.3 89.5L998.1 154.2Z\" fill=\"#0e2e2f\"/><path d=\"M430 530L610 245L668 318L742 190L905 430L958 372L1100 530Z\" fill=\"#ff6a4d\"/><path d=\"M610 245L668 318L640 400L700 530L560 530L585 380Z\" fill=\"#c9402f\"/><path d=\"M742 190L905 430L958 372L1100 530L820 530L776 390Z\" fill=\"#a3302a\"/><path d=\"M0 530L0 452L210 398L430 470L700 440L1100 500L1100 530Z\" fill=\"#071b1c\"/></svg>",
+     "on": "front",
+     "size": "stretch"
+    },
+    {
+     "drawing": {
+      "text": "NOTTILUCA",
+      "font": "anton"
+     },
+     "on": "front",
+     "size": 0.98,
+     "at": [-0.52,0.24],
+     "color": "#f2c14e",
+     "metal": 1,
+     "rough": 0.16
+    },
+    {
+     "drawing": {
+      "text": "32 slow papers",
+      "font": "manrope"
+     },
+     "on": "front",
+     "size": 0.62,
+     "at": [-0.7,0.02],
+     "color": "#f3e7cf"
+    },
+    {
+     "drawing": {
+      "text": "NOTTILUCA",
+      "font": "anton"
+     },
+     "on": "bottom",
+     "size": 0.62,
+     "color": "#f2c14e",
+     "metal": 1,
+     "rough": 0.16
+    },
+    {
+     "color": "#f3e7cf",
+     "on": "back",
+     "size": [2,0.86],
+     "round": 0.05
+    },
+    {
+     "drawing": {
+      "text": "fold · fill · roll · breathe",
+      "font": "manrope"
+     },
+     "on": "back",
+     "size": 1.5,
+     "color": "#0e2e2f"
+    }
+   ]
+  },
+  {
+   "name": "papers",
+   "shape": "box",
+   "size": [2.1,0.9,0.075],
+   "round": 0.006,
+   "at": [0,0.2,-0.006],
+   "material": {
+    "color": {
+     "mix": ["#d9cbb0","#fbf5e8"],
+     "by": "max(step(0.5,fract(z*110)),step(0.5,abs(nz)))"
+    },
+    "rough": 0.9
+   }
+  },
+  {
+   "name": "first paper",
+   "shape": "box",
+   "size": [1.98,0.5,0.012],
+   "round": 0.004,
+   "at": [0.03,0.6,0.02],
+   "rotate": [7,0,1.5],
+   "material": {
+    "color": "#fffaf0",
+    "rough": 0.85
+   }
+  },
+  {
+   "name": "flap",
+   "part": "card",
+   "pivot": [0,-0.25,0],
+   "at": [0,0.78,-0.085],
+   "rotate": [-38,0,0],
+   "material": {
+    "color": "#0e2e2f",
+    "rough": 0.42,
+    "coat": 0.35
+   },
+   "print": [
+    {
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1100\" height=\"260\" viewBox=\"0 0 1100 260\"><rect width=\"1100\" height=\"260\" fill=\"#f3e7cf\"/><path d=\"M-40 260L30 0L58 0L8 260Z\" fill=\"#0e2e2f\"/><path d=\"M60 260L130 0L158 0L108 260Z\" fill=\"#ff6a4d\"/><path d=\"M160 260L230 0L258 0L208 260Z\" fill=\"#0e2e2f\"/><path d=\"M260 260L330 0L358 0L308 260Z\" fill=\"#ff6a4d\"/><path d=\"M360 260L430 0L458 0L408 260Z\" fill=\"#0e2e2f\"/><path d=\"M460 260L530 0L558 0L508 260Z\" fill=\"#ff6a4d\"/><path d=\"M560 260L630 0L658 0L608 260Z\" fill=\"#0e2e2f\"/><path d=\"M660 260L730 0L758 0L708 260Z\" fill=\"#ff6a4d\"/><path d=\"M760 260L830 0L858 0L808 260Z\" fill=\"#0e2e2f\"/><path d=\"M860 260L930 0L958 0L908 260Z\" fill=\"#ff6a4d\"/><path d=\"M960 260L1030 0L1058 0L1008 260Z\" fill=\"#0e2e2f\"/><path d=\"M1060 260L1130 0L1158 0L1108 260Z\" fill=\"#ff6a4d\"/></svg>",
+     "on": "front",
+     "size": "stretch"
+    },
+    {
+     "drawing": {
+      "text": "NOTTILUCA",
+      "font": "anton"
+     },
+     "on": "back",
+     "size": 0.9,
+     "color": "#f2c14e",
+     "metal": 1,
+     "rough": 0.16
+    }
+   ]
+  }
+ ]
+}

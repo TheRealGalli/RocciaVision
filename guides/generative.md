@@ -1,0 +1,5 @@
+# Reference studies with an image generator
+
+For complex shots use the [drawing workflow](drawing.md). Make a moving line sketch, inspect it and prepare one brief per missing pose using study. Reuse the user's existing authorisation. Generate the required study with an available host image tool when requested. A host without image generation should clearly disclose that limitation and offer an existing reference, authorised open catalogue, a connected image MCP or a capable host. Check availability and costs before a new paid service. Do not request private keys in the project.
+
+Inspect the result, import it using asset, and trace the selected pose using study. Archive the brief, source, credit, generator, angle, anchors and derived drawing separately. Reuse the drawing for camera moves and small gestures. For an unseen surface or large change of pose, return to the sketch and reference stage. Respect existing work, continuity, consent and publication terms. Declare generated studies in project notes. Generation happens outside the local rendering engine.

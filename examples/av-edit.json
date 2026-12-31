@@ -1,0 +1,29 @@
+{
+  "name": "stacco-soglia",
+  "mode": "plan",
+  "size": [384, 480],
+  "fps": 24,
+  "score": {"name": "main", "revision": 1},
+  "range": [44, 52],
+  "shots": [
+    {
+      "work": "soglia",
+      "until": {"event": "apri"},
+      "camera": "path",
+      "path": [
+        {"frame": 0, "turn": -43, "tilt": 12, "distance": 1980, "lens": 1400},
+        {"frame": 22, "turn": -30, "tilt": 6, "distance": 1740, "lens": 1300},
+        {"frame": 47, "turn": -9, "tilt": 1, "distance": 1560, "lens": 1240}
+      ],
+      "bindings": [{"target": "set.wave", "signal": "kick", "base": 0, "amp": 0.6}]
+    },
+    {
+      "work": "soglia",
+      "start": 2,
+      "until": {"section": "apertura", "end": true},
+      "camera": "dolly",
+      "motion": {"turn": [-9, 0], "tilt": [1, -3], "distance": [1300, 620], "lens": [1100, 860]},
+      "bindings": [{"target": "set.wave", "signal": "kick", "base": 0, "amp": 0.6}]
+    }
+  ]
+}

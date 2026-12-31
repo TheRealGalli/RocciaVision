@@ -1,0 +1,20 @@
+// see.m: what is near, what is far and what is the subject of a photograph. Runs on this Mac, invents nothing.
+// see <model.mlpackage|-> <compiled folder> <photo> <out>   writes out.depth (w,h int32 + float32, near = high) and out.mask (w,h int32 + bytes)
+#import <Foundation/Foundation.h>
+#import <Vision/Vision.h>
+#import <CoreML/CoreML.h>
+#import <CoreImage/CoreImage.h>
+#import <ImageIO/ImageIO.h>
+static void fail(NSString*s){fprintf(stderr,"%s\n",s.UTF8String);exit(2);}
+static void save(NSString*f,int w,int h,NSData*d){int s[2]={w,h};NSMutableData*o=[NSMutableData dataWithBytes:s length:8];[o appendData:d];if(![o writeToFile:f atomically:YES])fail(@"cannot write the result");}
+int main(int c,char**v){@autoreleasepool{
+  if(c<5)fail(@"see model compiled photo out");NSError*e=nil;NSString*out=@(v[4]);NSURL*photo=[NSURL fileURLWithPath:@(v[3])];
+  CGImageSourceRef s=CGImageSourceCreateWithURL((__bridge CFURLRef)photo,NULL);if(!s)fail(@"cannot open the photo");
+  // upright and at most 2048 on the long side: enough to find edges, light on memory
+  CGImageRef im=CGImageSourceCreateThumbnailAtIndex(s,0,(__bridge CFDictionaryRef)@{(id)kCGImageSourceCreateThumbnailFromImageAlways:@YES,(id)kCGImageSourceCreateThumbnailWithTransform:@YES,(id)kCGImageSourceThumbnailMaxPixelSize:@2048});if(!im)fail(@"cannot read the photo");
+  VNImageRequestHandler*h=[[VNImageRequestHandler alloc]initWithCGImage:im options:@{}];
+  if(@available(macOS 14.0,*)){VNGenerateForegroundInstanceMaskRequest*q=[VNGenerateForegroundInstanceMaskRequest new];if([h performRequests:@[q] error:&e]&&q.results.firstObject){VNInstanceMaskObservation*r=q.results.firstObject;CVPixelBufferRef m=[r generateScaledMaskForImageForInstances:r.allInstances fromRequestHandler:h error:&e];if(m){CVPixelBufferLockBaseAddress(m,1);int W=(int)CVPixelBufferGetWidth(m),H=(int)CVPixelBufferGetHeight(m);size_t b=CVPixelBufferGetBytesPerRow(m);float*p=CVPixelBufferGetBaseAddress(m);NSMutableData*d=[NSMutableData dataWithLength:W*H];uint8_t*o=d.mutableBytes;for(int y=0;y<H;y++)for(int x=0;x<W;x++){float k=*(float*)((char*)p+y*b+x*4);o[y*W+x]=(uint8_t)(k<=0?0:k>=1?255:k*255+.5f);}CVPixelBufferUnlockBaseAddress(m,1);save([out stringByAppendingString:@".mask"],W,H,d);CVPixelBufferRelease(m);printf("subjects %d\n",(int)r.allInstances.count);}}else printf("subjects 0\n");}
+  if(strcmp(v[1],"-")){NSURL*k=[NSURL fileURLWithPath:@(v[2])];if(![NSFileManager.defaultManager fileExistsAtPath:k.path]){NSURL*t=[MLModel compileModelAtURL:[NSURL fileURLWithPath:@(v[1])] error:&e];if(!t)fail(e.localizedDescription);[NSFileManager.defaultManager moveItemAtURL:t toURL:k error:&e];}
+    MLModelConfiguration*g=[MLModelConfiguration new];g.computeUnits=MLComputeUnitsCPUAndNeuralEngine;MLModel*m=[MLModel modelWithContentsOfURL:k configuration:g error:&e];if(!m)fail(e.localizedDescription);VNCoreMLModel*vm=[VNCoreMLModel modelForMLModel:m error:&e];if(!vm)fail(e.localizedDescription);VNCoreMLRequest*q=[[VNCoreMLRequest alloc]initWithModel:vm];q.imageCropAndScaleOption=VNImageCropAndScaleOptionScaleFill;NSDate*t0=[NSDate date];if(![h performRequests:@[q] error:&e])fail(e.localizedDescription);id r=q.results.firstObject;
+    if([r isKindOfClass:VNPixelBufferObservation.class]){CVPixelBufferRef p=((VNPixelBufferObservation*)r).pixelBuffer;CVPixelBufferLockBaseAddress(p,1);int W=(int)CVPixelBufferGetWidth(p),H=(int)CVPixelBufferGetHeight(p);size_t b=CVPixelBufferGetBytesPerRow(p);OSType f=CVPixelBufferGetPixelFormatType(p);char*a=CVPixelBufferGetBaseAddress(p);NSMutableData*d=[NSMutableData dataWithLength:W*H*4];float*o=d.mutableBytes;for(int y=0;y<H;y++)for(int x=0;x<W;x++)o[y*W+x]=f==kCVPixelFormatType_OneComponent16Half?(float)*(__fp16*)(a+y*b+x*2):f==kCVPixelFormatType_OneComponent32Float?*(float*)(a+y*b+x*4):(float)*(uint8_t*)(a+y*b+x);CVPixelBufferUnlockBaseAddress(p,1);save([out stringByAppendingString:@".depth"],W,H,d);printf("depth %dx%d %d ms\n",W,H,(int)(-[t0 timeIntervalSinceNow]*1000));}else fail(@"the model gave no depth map");}
+  printf("photo %dx%d\n",(int)CGImageGetWidth(im),(int)CGImageGetHeight(im));}return 0;}

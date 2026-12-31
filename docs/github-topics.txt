@@ -1,0 +1,29 @@
+# GitHub "About" box for TheRealGalli/roccia-vision
+
+## Description (<= 350 characters)
+Roccia MCP’s visual engine for 3D design, physics and animation. Build editable objects, animate particles along a path, direct a speaking mask or sync a film to a song. Runs locally with Node.js, the CLI or an MCP client such as Claude. Apache 2.0.
+
+## Website
+https://rocciamcp.com/modules.html#vision
+
+## Topics (20)
+3d-modeling
+ai-video
+claude
+creative-coding
+generative-art
+mcp
+mcp-server
+model-context-protocol
+motion-graphics
+music-videos
+music-visualizer
+parametric-design
+particle-system
+physics-simulation
+procedural-generation
+rigid-body-dynamics
+roccia-mcp
+video-generation
+visual-agents
+webgpu

@@ -1,0 +1,4 @@
+// a calm sky, usually a small layer behind something else
+export default{name:'stars',about:'Still stars in depth. Best as a small layer (share 0.02-0.1) behind another world.',light:{exposure:1.3,tone:1,glow:.35,whiteGlow:.06},
+ set:{radius:[2600,'size of the sky'],near:[900,'empty space around the centre'],bright:[.8,'brightness 0-2'],twinkle:[.35,'how much they follow the hats and harmony 0-1'],drift:[0,'use {"speed":"..."} to move through them']},
+ wgsl:`fn w_stars(i:u32,P:u32)->R{var o:R;let d=sfera(i,30u);let l=mix($near,$radius,pow(h(i,33u),.4));o.p=d*l;o.p.z=(fract(o.p.z/(2*$radius)+.5+$drift/(2*$radius))-.5)*2*$radius;let m=pow(h(i,34u),14.0);let b=$bright*(.02+1.4*m)*(1-$twinkle+$twinkle*(1.4*musica(tt-h(i,35u)*.4,2)+.6));let c=h(i,36u);o.w=b*.8;o.r=b*.5*step(.5,c);o.k=b*.5*step(c,.25);return o;}`}

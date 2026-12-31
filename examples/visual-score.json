@@ -1,0 +1,19 @@
+{
+  "name": "ritorno",
+  "family": "Studio della corona a sette punte",
+  "score": {"name": "main", "revision": 1},
+  "size": [512, 640],
+  "motifs": [
+    {
+      "id": "corona",
+      "source": "assets/corona.rvp",
+      "meaning": "peso",
+      "silhouette": "Sette punte svasate su una fascia rigida",
+      "detail": "Pietre rosse alla base delle punte"
+    }
+  ],
+  "cues": [
+    {"section": "ingresso", "word": "peso", "meaning": "peso", "intent": "gather"},
+    {"event": "apri", "word": "peso", "intent": "release", "signal": "kick", "strength": 0.9}
+  ]
+}

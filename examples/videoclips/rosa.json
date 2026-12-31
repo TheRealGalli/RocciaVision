@@ -1,0 +1,86 @@
+{
+ "size": [
+  1080,
+  1350
+ ],
+ "duration": 40,
+ "photo": {
+  "scene": "rosa"
+ },
+ "colors": {
+  "main": "#ff3b5c",
+  "second": "#ff8a4a"
+ },
+ "music": {
+  "file": "assets/song.wav",
+  "voice": "assets/voice.wav",
+  "timing": "assets/song.timing.json"
+ },
+ "acts": [
+  {
+   "world": "photo",
+   "set": {
+    "relief": "220*smooth(1,6,t)",
+    "wave": 26,
+    "voice": "60*smooth(3,8,t)",
+    "loose": "0.5*smooth(5,10,t)"
+   },
+   "camera": {
+    "distance": "1500-190*smooth(0,9,t)",
+    "turn": "7*sin(t*0.35)*smooth(1,5,t)"
+   }
+  },
+  {
+   "world": [
+    {
+     "name": "bloom",
+     "share": 0.93,
+     "set": {
+      "pure": 0.75
+     }
+    },
+    {
+     "name": "stars",
+     "share": 0.07
+    }
+   ],
+   "from": {
+    "bar": 4
+   },
+   "travel": {
+    "seconds": 3
+   }
+  },
+  {
+   "world": "galaxy",
+   "from": {
+    "bar": 8
+   },
+   "travel": {
+    "seconds": 3,
+    "swirl": 1
+   },
+   "set": {
+    "pure": 0.7
+   }
+  },
+  {
+   "world": "photo",
+   "from": {
+    "bar": 12
+   },
+   "travel": {
+    "seconds": 3.5,
+    "wave": "out"
+   }
+  }
+ ],
+ "titles": [
+  {
+   "text": "roccia visions",
+   "from": 34,
+   "to": 38.8,
+   "y": 0.86
+  }
+ ]
+}

@@ -1,0 +1,410 @@
+{
+ "note": "A tape cassette: the two reels are separate pieces and turn (3 seconds, clean loop), also in the .glb. Name and artwork are invented.",
+ "size": [1350,1080],
+ "camera": {
+  "from": [-1.5,1,6.2],
+  "to": [0,0,0],
+  "lens": 62
+ },
+ "light": "studio",
+ "exposure": 1.35,
+ "model": {
+  "metres": 0.1016,
+  "faces": 9000,
+  "texture": 2048,
+  "lods": 2
+ },
+ "objects": [
+  {
+   "name": "floor",
+   "shape": "plane",
+   "at": [0,-0.83,0],
+   "material": {
+    "color": "#3a3f45",
+    "rough": 0.4
+   }
+  },
+  {
+   "name": "shell",
+   "shape": "box",
+   "size": [2.54,1.62,0.3],
+   "round": 0.06,
+   "material": {
+    "color": "#23262b",
+    "rough": 0.38,
+    "coat": 0.3
+   },
+   "carve": [
+    {
+     "shape": "cylinder",
+     "r": 0.215,
+     "h": 1,
+     "at": [-0.53,0.02,0],
+     "rotate": [90,0,0]
+    },
+    {
+     "shape": "cylinder",
+     "r": 0.215,
+     "h": 1,
+     "at": [0.53,0.02,0],
+     "rotate": [90,0,0]
+    },
+    {
+     "shape": "box",
+     "size": [0.66,0.3,1],
+     "round": 0.03,
+     "at": [0,0.02,0]
+    },
+    {
+     "shape": "cylinder",
+     "r": 0.06,
+     "h": 1,
+     "at": [-0.62,-0.68,0],
+     "rotate": [90,0,0]
+    },
+    {
+     "shape": "cylinder",
+     "r": 0.06,
+     "h": 1,
+     "at": [0.62,-0.68,0],
+     "rotate": [90,0,0]
+    },
+    {
+     "shape": "box",
+     "size": [0.09,0.09,1],
+     "at": [-0.36,-0.7,0]
+    },
+    {
+     "shape": "box",
+     "size": [0.09,0.09,1],
+     "at": [0.36,-0.7,0]
+    }
+   ],
+   "print": [
+    {
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1880\" height=\"760\" viewBox=\"0 0 1880 760\"><rect width=\"1880\" height=\"760\" fill=\"#f1e6cf\"/><rect y=\"560\" width=\"1880\" height=\"70\" fill=\"#e4512e\"/><rect y=\"640\" width=\"1880\" height=\"45\" fill=\"#f2a43a\"/><rect y=\"695\" width=\"1880\" height=\"28\" fill=\"#1c6e6a\"/><path d=\"M1330 560L1480 250L1560 370L1650 180L1880 560Z\" fill=\"#1c6e6a\"/><path d=\"M1480 250L1560 370L1540 560L1440 560Z\" fill=\"#0f4744\"/><path d=\"M90 236H1230M90 330H1230\" stroke=\"#1b1b1b\" stroke-width=\"4\"/></svg>",
+     "on": ["front","back"],
+     "size": [2.24,0.9],
+     "at": [0,0.24],
+     "round": 0.05,
+     "rough": 0.75
+    },
+    {
+     "drawing": {
+      "text": "MAREA BASSA",
+      "font": "anton"
+     },
+     "on": "front",
+     "size": 0.86,
+     "at": [-0.55,0.52],
+     "color": "#1b1b1b",
+     "rough": 0.75
+    },
+    {
+     "drawing": {
+      "text": "side A  60 min",
+      "font": "manrope"
+     },
+     "on": "front",
+     "size": 0.5,
+     "at": [0.72,0.55],
+     "color": "#1b1b1b",
+     "rough": 0.75
+    }
+   ]
+  },
+  {
+   "name": "nose",
+   "shape": "extrude",
+   "drawing": {
+    "polygon": [
+     [-0.86,-0.8],
+     [0.86,-0.8],
+     [0.78,-0.5],
+     [-0.78,-0.5]
+    ]
+   },
+   "depth": 0.4,
+   "bevel": 0.02,
+   "material": {
+    "color": "#23262b",
+    "rough": 0.38
+   },
+   "carve": [
+    {
+     "shape": "cylinder",
+     "r": 0.05,
+     "h": 1,
+     "at": [-0.62,-0.68,0],
+     "rotate": [90,0,0]
+    },
+    {
+     "shape": "cylinder",
+     "r": 0.05,
+     "h": 1,
+     "at": [0.62,-0.68,0],
+     "rotate": [90,0,0]
+    },
+    {
+     "shape": "box",
+     "size": [0.075,0.075,1],
+     "at": [-0.36,-0.7,0]
+    },
+    {
+     "shape": "box",
+     "size": [0.075,0.075,1],
+     "at": [0.36,-0.7,0]
+    }
+   ]
+  },
+  {
+   "name": "tape left",
+   "op": "subtract",
+   "at": [-0.53,0.02,0],
+   "items": [
+    {
+     "shape": "cylinder",
+     "r": 0.44,
+     "h": 0.1,
+     "rotate": [90,0,0]
+    },
+    {
+     "shape": "cylinder",
+     "r": 0.2,
+     "h": 0.4,
+     "rotate": [90,0,0]
+    }
+   ],
+   "material": {
+    "color": "#3b2418",
+    "rough": 0.25
+   }
+  },
+  {
+   "name": "tape right",
+   "op": "subtract",
+   "at": [0.53,0.02,0],
+   "items": [
+    {
+     "shape": "cylinder",
+     "r": 0.34,
+     "h": 0.1,
+     "rotate": [90,0,0]
+    },
+    {
+     "shape": "cylinder",
+     "r": 0.2,
+     "h": 0.4,
+     "rotate": [90,0,0]
+    }
+   ],
+   "material": {
+    "color": "#3b2418",
+    "rough": 0.25
+   }
+  },
+  {
+   "name": "reel left",
+   "op": "union",
+   "at": [-0.53,0.02,0],
+   "rotate": [0,0,"-t*120"],
+   "material": {
+    "color": "#f4f1ea",
+    "rough": 0.35
+   },
+   "items": [
+    {
+     "op": "subtract",
+     "items": [
+      {
+       "shape": "cylinder",
+       "r": 0.2,
+       "h": 0.1,
+       "round": 0.012,
+       "rotate": [90,0,0]
+      },
+      {
+       "shape": "cylinder",
+       "r": 0.142,
+       "h": 0.4,
+       "rotate": [90,0,0]
+      }
+     ]
+    },
+    {
+     "shape": "box",
+     "size": [0.045,0.09,0.12],
+     "round": 0.008,
+     "pivot": [0,-0.11,0],
+     "at": [0,0.11,0],
+     "rotate": [0,0,0]
+    },
+    {
+     "shape": "box",
+     "size": [0.045,0.09,0.12],
+     "round": 0.008,
+     "pivot": [0,-0.11,0],
+     "at": [0,0.11,0],
+     "rotate": [0,0,60]
+    },
+    {
+     "shape": "box",
+     "size": [0.045,0.09,0.12],
+     "round": 0.008,
+     "pivot": [0,-0.11,0],
+     "at": [0,0.11,0],
+     "rotate": [0,0,120]
+    },
+    {
+     "shape": "box",
+     "size": [0.045,0.09,0.12],
+     "round": 0.008,
+     "pivot": [0,-0.11,0],
+     "at": [0,0.11,0],
+     "rotate": [0,0,180]
+    },
+    {
+     "shape": "box",
+     "size": [0.045,0.09,0.12],
+     "round": 0.008,
+     "pivot": [0,-0.11,0],
+     "at": [0,0.11,0],
+     "rotate": [0,0,240]
+    },
+    {
+     "shape": "box",
+     "size": [0.045,0.09,0.12],
+     "round": 0.008,
+     "pivot": [0,-0.11,0],
+     "at": [0,0.11,0],
+     "rotate": [0,0,300]
+    }
+   ]
+  },
+  {
+   "name": "reel right",
+   "op": "union",
+   "at": [0.53,0.02,0],
+   "rotate": [0,0,"-t*120"],
+   "material": {
+    "color": "#f4f1ea",
+    "rough": 0.35
+   },
+   "items": [
+    {
+     "op": "subtract",
+     "items": [
+      {
+       "shape": "cylinder",
+       "r": 0.2,
+       "h": 0.1,
+       "round": 0.012,
+       "rotate": [90,0,0]
+      },
+      {
+       "shape": "cylinder",
+       "r": 0.142,
+       "h": 0.4,
+       "rotate": [90,0,0]
+      }
+     ]
+    },
+    {
+     "shape": "box",
+     "size": [0.045,0.09,0.12],
+     "round": 0.008,
+     "pivot": [0,-0.11,0],
+     "at": [0,0.11,0],
+     "rotate": [0,0,0]
+    },
+    {
+     "shape": "box",
+     "size": [0.045,0.09,0.12],
+     "round": 0.008,
+     "pivot": [0,-0.11,0],
+     "at": [0,0.11,0],
+     "rotate": [0,0,60]
+    },
+    {
+     "shape": "box",
+     "size": [0.045,0.09,0.12],
+     "round": 0.008,
+     "pivot": [0,-0.11,0],
+     "at": [0,0.11,0],
+     "rotate": [0,0,120]
+    },
+    {
+     "shape": "box",
+     "size": [0.045,0.09,0.12],
+     "round": 0.008,
+     "pivot": [0,-0.11,0],
+     "at": [0,0.11,0],
+     "rotate": [0,0,180]
+    },
+    {
+     "shape": "box",
+     "size": [0.045,0.09,0.12],
+     "round": 0.008,
+     "pivot": [0,-0.11,0],
+     "at": [0,0.11,0],
+     "rotate": [0,0,240]
+    },
+    {
+     "shape": "box",
+     "size": [0.045,0.09,0.12],
+     "round": 0.008,
+     "pivot": [0,-0.11,0],
+     "at": [0,0.11,0],
+     "rotate": [0,0,300]
+    }
+   ]
+  },
+  {
+   "name": "screws",
+   "op": "union",
+   "material": "steel",
+   "items": [
+    {
+     "shape": "cylinder",
+     "r": 0.045,
+     "h": 0.02,
+     "round": 0.006,
+     "at": [-1.17,0.71,0.151],
+     "rotate": [90,0,0]
+    },
+    {
+     "shape": "cylinder",
+     "r": 0.045,
+     "h": 0.02,
+     "round": 0.006,
+     "at": [1.17,0.71,0.151],
+     "rotate": [90,0,0]
+    },
+    {
+     "shape": "cylinder",
+     "r": 0.045,
+     "h": 0.02,
+     "round": 0.006,
+     "at": [-1.17,-0.7,0.151],
+     "rotate": [90,0,0]
+    },
+    {
+     "shape": "cylinder",
+     "r": 0.045,
+     "h": 0.02,
+     "round": 0.006,
+     "at": [1.17,-0.7,0.151],
+     "rotate": [90,0,0]
+    },
+    {
+     "shape": "cylinder",
+     "r": 0.045,
+     "h": 0.02,
+     "round": 0.006,
+     "at": [0,-0.4,0.151],
+     "rotate": [90,0,0]
+    }
+   ]
+  }
+ ]
+}

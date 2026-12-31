@@ -1,0 +1,8 @@
+# Identità delle forme
+
+Prima della produzione confronta i fotogrammi dei film vicini. Ogni film ha una propria legge di costruzione, riconoscibile anche in silhouette senza colore, musica e sfondo. Un cambio di scala, tavolozza, velocità o inquadratura lascia invariata la forma. Non riproporre onde, fiori, tori o nastri in rotazione al centro. Anche le transizioni devono appartenere al soggetto.
+
+1. Disegna l’origine materiale e il ritorno di ogni forma. Segui gli stessi punti durante l’intero tragitto. Indica come una parte del modello diventa geometria e come si ricompone. Se il soggetto è un albero, anche il campo attorno a un pianeta si ramifica dalla pianta.
+2. Per un oggetto articolato prepara una tavola esplosa sul modello reale. Elenca parti, parentela, perni, materiali, sequenza di montaggio e limiti. Separa un vincolo misurato da un'ipotesi. Distingui sempre la suddivisione dei punti da una mesh già pronta per un gioco.
+3. Prova e confronta ingresso, massima apertura, dettaglio, ritorno e primi sei secondi. Controlla la continuità in movimento e il rapporto con la voce. Scarta gli esiti che sembrano una vecchia scena anche se il controllo numerico li accetta.
+4. Invia a quality lo studio forms con film, family e scenes. Ogni scena dichiara silhouette, motion, origin, return e detail. Per la meccanica aggiungi mechanical true e parts con name, parent, pivot, motion, limit, material. Per Il Sigillo il controllo MCP richiede il piano. Aggiorna formRegister in engine/form-study.js dopo l'approvazione, usando identificatori stabili anche per i rifacimenti. Il controllo confronta le dichiarazioni con il registro e segnala ripetizioni evidenti. La valutazione visiva resta necessaria.

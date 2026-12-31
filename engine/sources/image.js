@@ -1,0 +1,6 @@
+// a still image: a photo, a logo, a drawing. {"image":"assets/logo.png","fit":"cover|contain","x":0,"y":0,"scale":1}
+import fs from'node:fs';import path from'node:path';import{createCanvas,loadImage}from'@napi-rs/canvas'
+const KEYS=['image','fit','x','y','scale','from','at','note']
+export default{name:'image',key:'image',about:'a still image, with transparent parts if it has them',
+ async check(s,c){for(const k of Object.keys(s))if(!KEYS.includes(k))throw new Error(`pictures.${c.name}.${k}: unknown property (allowed: ${KEYS.join(', ')})`);if(!fs.existsSync(path.resolve(c.base,s.image)))throw new Error(`pictures.${c.name}: "${s.image}" is not in the project (use the tool asset)`)},
+ async open(s,{W,H,base}){const im=await loadImage(path.resolve(base,s.image)),v=createCanvas(W,H),g=v.getContext('2d'),z=(s.fit==='contain'?Math.min:Math.max)(W/im.width,H/im.height)*(s.scale??1);g.imageSmoothingQuality='high';if(z===1&&im.width===W&&im.height===H&&!s.x&&!s.y)g.drawImage(im,0,0);else g.drawImage(im,(W-im.width*z)/2+(s.x||0)*W,(H-im.height*z)/2+(s.y||0)*H,im.width*z,im.height*z);const d=new Uint8Array(g.getImageData(0,0,W,H).data);return{still:true,alpha:true,async frame(){return d},async close(){}}}}

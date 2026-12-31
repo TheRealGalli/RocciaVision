@@ -1,0 +1,66 @@
+{
+ "name": "roccia-visions",
+ "version": "0.8.0",
+ "private": true,
+ "type": "module",
+ "license": "Apache-2.0",
+ "description": "Open-source local engine for editable 3D design, rigid body physics, particle animation, film and interactive visuals. Use code, the CLI or a local MCP client.",
+ "keywords": ["mcp", "mcp-server", "model-context-protocol", "claude", "ai-video", "music-video", "video-generation", "short-film", "motion-graphics", "particles", "procedural-generation", "generative-art", "creative-coding", "3d", "3d-modeling", "webgpu", "music-visualizer", "jewelry-design", "architecture", "glb", "stl"],
+ "engines": {
+  "node": ">=20"
+ },
+ "bin": {
+  "visions": "./visions.js"
+ },
+ "dependencies": {
+  "@mapbox/martini": "0.2.0",
+  "@napi-rs/canvas": "^0.1.100",
+  "d3-contour": "4.0.2",
+  "lindenmayer": "1.5.4",
+  "simplify-js": "1.2.4"
+ },
+ "scripts": {
+  "mcp": "node mcp/server.js",
+  "mcp:visual": "node mcp/visual.js",
+  "mcp:director": "node mcp/director.js",
+  "studio": "node visions.js studio --open",
+  "test": "node tests/run.js",
+  "test:core": "node tests/run.js core",
+  "test:shape": "node tests/run.js shape",
+  "test:particles": "node tests/run.js particles",
+  "test:pennino": "node tests/run.js pennino",
+  "test:studio": "node tests/run.js studio",
+  "test:face": "node tests/run.js face",
+  "test:regia": "node tests/run.js regia",
+  "test:director": "node tests/run.js director",
+  "test:game": "node tests/run.js game",
+  "test:visual": "node tests/run.js visual",
+  "test:ponte": "node tests/regia/test-heavy.js --music && node tests/regia/test-av-score.js --music",
+  "check:package": "node scripts/check-package.js",
+  "pack:visual": "node scripts/pack-visual.js"
+ },
+ "files": [
+  "engine",
+  "mcp",
+  "native",
+  "web",
+  "live",
+  "guides",
+  "examples",
+  "visions.js",
+  "Apri Roccia Vision.command",
+  "LICENSE",
+  "LICENSES",
+  "NOTICE",
+  "README.md",
+  "AGENTS.md",
+  "CLAUDE.md",
+  "CHANGELOG.md"
+ ],
+ "optionalDependencies": {
+  "esbuild": "^0.28.2",
+  "react": "^19.3.1",
+  "react-dom": "^19.3.1",
+  "webgpu": "0.6.2"
+ }
+}

@@ -1,0 +1,57 @@
+{
+  "note": "Studio muto. Mi vedi? Apro gli occhi. Una voce, mille forme. Tempi di prova.",
+  "size": [800, 1000],
+  "duration": 10,
+  "fps": 30,
+  "background": "#000000",
+  "faces": {
+    "oro": {
+      "scene": "maschera.json",
+      "track": {
+        "words": [
+          {"text":"Mi","from":0.55,"to":1.1},
+          {"text":"vedi","from":1.1,"to":2.04},
+          {"text":"Apro","from":2.6,"to":3.55},
+          {"text":"gli","from":3.55,"to":3.91},
+          {"text":"occhi","from":3.91,"to":4.86},
+          {"text":"Una","from":5.42,"to":6.2},
+          {"text":"voce","from":6.2,"to":7.12},
+          {"text":"mille","from":7.47,"to":8.17},
+          {"text":"forme","from":8.17,"to":9.36}
+        ],
+        "expressions": [
+          {"t":0.1,"blink":0,"brow":0,"smile":0},
+          {"t":0.48,"brow":0.24},
+          {"t":1.62,"brow":0.86,"smile":0.35},
+          {"t":2.11,"blink":0},
+          {"t":2.2,"blink":1},
+          {"t":2.36,"blink":0,"brow":-0.18,"smile":0},
+          {"t":2.94,"brow":0.38},
+          {"t":3.75,"blink":0},
+          {"t":3.94,"blink":1},
+          {"t":4.17,"blink":0,"brow":1},
+          {"t":4.73,"smile":0.55},
+          {"t":5.37,"brow":-0.25,"smile":-0.06},
+          {"t":6.5,"brow":0.39},
+          {"t":7.13,"blink":0},
+          {"t":7.24,"blink":1},
+          {"t":7.39,"blink":0},
+          {"t":7.91,"smile":0.64,"brow":0.2},
+          {"t":8.56,"smile":0.05,"brow":0.65},
+          {"t":9.24,"smile":0.44},
+          {"t":9.82,"brow":0,"smile":0}
+        ]
+      }
+    }
+  },
+  "vars": {"loop":"smooth(0.1,9.82,T)","glyph":"smooth(5.1,6.6,T)*(1-smooth(8.35,9.65,T))"},
+  "marks": {"shape":"letters","cell":[6,8],"pixels":"1-0.67*glyph","size":"1.28*glyph","gain":2.7},
+  "acts": [
+    {
+      "world":"model",
+      "set":{"face":"oro","size":1110,"spin":"-7*sin(loop*6.28318530718)","light":-38,"high":32,"dust":0,"shine":0.33,"bright":0.9},
+      "camera":{"tilt":0,"distance":"1500-85*sin(loop*3.14159265359)"},
+      "light":{"glow":0.36,"exposure":1.23,"whiteGlow":0.065}
+    }
+  ]
+}

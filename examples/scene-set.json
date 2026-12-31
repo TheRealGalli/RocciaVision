@@ -1,0 +1,43 @@
+{
+  "name": "meridiana",
+  "forms": {
+    "family": "Gnomone sospeso in una sala a costoloni",
+    "scenes": [{
+      "silhouette": "Due piramidi esagonali di rame divise da una fessura, una punta rivolta al basamento",
+      "motion": "La camera attraversa la navata e cambia lato rispetto al centro delle due punte",
+      "origin": "Le lastre sullo specchio scuro conducono alla gradinata che sostiene lo gnomone",
+      "return": "Le due metà conservano la posa iniziale durante tutto il passaggio della camera",
+      "detail": "Il bordo della fessura prende luce mentre i pilastri scorrono ai lati"
+    }]
+  },
+  "width": 576,
+  "height": 720,
+  "fps": 24,
+  "frames": 144,
+  "count": 196608,
+  "world": "#637287",
+  "lights": [
+    {"at": [-5, 0, 7.5], "target": [0, 4, 2.4], "size": 5, "color": "#ffe0ba", "power": 3600},
+    {"at": [2.4, 7.3, 5.7], "target": [0, 4, 3.5], "size": 3.5, "color": "#fff0ce", "power": 2300},
+    {"at": [0, -6.2, 4.8], "target": [1, 3, 1], "size": 5.5, "color": "#b9d8ff", "power": 580}
+  ],
+  "camera": [
+    {"frame": 0, "at": [1.4, -10.8, 2.05], "target": [0, 4, 3.25], "lens": 35},
+    {"frame": 143, "at": [-0.65, -4.7, 2.7], "target": [0, 4, 3.12], "lens": 39}
+  ],
+  "objects": [
+    {"id": "vasca", "shape": "box", "at": [0, 0, -0.15], "size": [11, 24, 0.3], "color": "#272d33", "metal": 0.6, "rough": 0.19},
+    {"id": "passi", "shape": "box", "at": [0, -10.95, 0.055], "size": [1.85, 0.72, 0.11], "color": "#7a7f81", "repeat": {"count": 14, "step": [0, 0.84, 0]}},
+    {"id": "sinistra", "shape": "box", "at": [-3.65, -10, 4.45], "size": [0.47, 0.29, 9.2], "rotate": [0, 8, 0], "color": "#91969b", "repeat": {"count": 23, "step": [0, 0.96, 0]}},
+    {"id": "destra", "shape": "box", "at": [3.65, -10, 4.45], "size": [0.47, 0.29, 9.2], "rotate": [0, -8, 0], "color": "#91969b", "repeat": {"count": 23, "step": [0, 0.96, 0]}},
+    {"id": "soffitto", "shape": "box", "at": [0, -10, 9.05], "size": [6.6, 0.29, 0.37], "color": "#65696f", "repeat": {"count": 23, "step": [0, 0.96, 0]}},
+    {"id": "gradini", "shape": "box", "at": [0, 1, 0.11], "size": [3.9, 0.43, 0.22], "color": "#999893", "repeat": {"count": 6, "step": [0, 0.43, 0.16]}},
+    {"id": "platea", "shape": "box", "at": [0, 4.4, 0.51], "size": [3.9, 1.65, 1.02], "color": "#999893"},
+    {"id": "fondo", "shape": "box", "at": [-4.56, 9, 4.7], "size": [0.25, 0.45, 9.6], "color": "#666a70", "rotate": [0, 0, 28], "repeat": {"count": 25, "step": [0.38, 0, 0]}},
+    {"id": "basamento", "shape": "cylinder", "at": [0, 4.12, 1.23], "size": [1.9, 1.9, 0.42], "segments": 64, "color": "#2e353c", "metal": 0.5},
+    {"id": "ghiera", "shape": "cylinder", "at": [0, 4.12, 1.47], "size": [1.75, 1.75, 0.06], "segments": 64, "color": "#b77745", "metal": 0.76, "rough": 0.24},
+    {"id": "gnomone", "shape": "cone", "at": [0, 4.12, 2.66], "size": [2.6, 2.6, 2.28], "segments": 6, "top": 0.035, "rotate": [180, 0, 12], "color": "#cd8346", "metal": 0.71, "rough": 0.29},
+    {"id": "punta", "shape": "cone", "at": [0, 4.12, 5.46], "size": [2.6, 2.6, 3.08], "segments": 6, "rotate": [0, 0, 12], "color": "#cd8346", "metal": 0.71, "rough": 0.29}
+  ],
+  "controls": {"frames": [0, 72, 143], "passes": ["rgb", "depth", "normal", "mask"], "samples": 8, "depth": [2, 23]}
+}

@@ -1,0 +1,310 @@
+{
+ "size": [
+  1080,
+  1350
+ ],
+ "note": "anello d'oro con rubino e bottiglia di vetro",
+ "camera": {
+  "from": [
+   0.6,
+   1.7,
+   7
+  ],
+  "to": [
+   0,
+   0.62,
+   0
+  ],
+  "lens": 62
+ },
+ "light": {
+  "ambient": {
+   "top": "#6b635a",
+   "side": "#2a2521",
+   "bottom": "#14100d"
+  },
+  "lights": [
+   {
+    "at": [
+     -4.5,
+     4.0,
+     3.2
+    ],
+    "to": [
+     0,
+     0.5,
+     0
+    ],
+    "size": [
+     3.4,
+     4.6
+    ],
+    "color": "#ffe9cc",
+    "power": 9
+   },
+   {
+    "at": [
+     4.6,
+     2.2,
+     0.6
+    ],
+    "to": [
+     0,
+     0.6,
+     0
+    ],
+    "size": [
+     1.2,
+     5
+    ],
+    "color": "#d6e4ff",
+    "power": 9
+   },
+   {
+    "at": [
+     -0.4,
+     3.2,
+     -6.5
+    ],
+    "to": [
+     -0.4,
+     0.7,
+     0
+    ],
+    "size": [
+     5.5,
+     2.6
+    ],
+    "color": "#ffd9a8",
+    "power": 3.2
+   },
+   {
+    "at": [
+     1.5,
+     6,
+     3
+    ],
+    "to": [
+     0.7,
+     0,
+     0.7
+    ],
+    "size": [
+     2.4,
+     1.0
+    ],
+    "color": "#ffffff",
+    "power": 9
+   }
+  ]
+ },
+ "fog": {
+  "color": {
+   "stops": [
+    [
+     0,
+     "#2a1e15"
+    ],
+    [
+     7,
+     "#0a0706"
+    ]
+   ],
+   "by": "y"
+  },
+  "density": 0.05,
+  "from": 6
+ },
+ "exposure": 1.9,
+ "glow": {
+  "amount": 0.22,
+  "from": 0.8
+ },
+ "objects": [
+  {
+   "name": "piano",
+   "shape": "plane",
+   "at": [
+    0,
+    -0.6,
+    0
+   ],
+   "material": {
+    "color": {
+     "stops": [
+      [
+       -0.3,
+       "#141212"
+      ],
+      [
+       0.4,
+       "#2b2624"
+      ]
+     ],
+     "by": "fbm(x*2,z*2,0,5)"
+    },
+    "rough": 0.3,
+    "coat": 0.25
+   }
+  },
+  {
+   "name": "bottiglia",
+   "op": "union",
+   "at": [
+    -0.75,
+    -0.6,
+    -0.9
+   ],
+   "items": [
+    {
+     "shape": "lathe",
+     "profile": [
+      [
+       0,
+       0
+      ],
+      [
+       0.62,
+       0
+      ],
+      [
+       0.72,
+       0.08
+      ],
+      [
+       0.74,
+       0.5
+      ],
+      [
+       0.7,
+       1.25
+      ],
+      [
+       0.42,
+       1.62
+      ],
+      [
+       0.2,
+       1.75
+      ],
+      [
+       0.19,
+       2.05
+      ],
+      [
+       0,
+       2.05
+      ]
+     ],
+     "material": {
+      "preset": "glass",
+      "color": "#f4d9a8",
+      "density": 0.55
+     }
+    },
+    {
+     "shape": "cylinder",
+     "r": 0.25,
+     "h": 0.5,
+     "round": 0.04,
+     "at": [
+      0,
+      2.3,
+      0
+     ],
+     "material": "old gold"
+    },
+    {
+     "shape": "torus",
+     "R": 0.215,
+     "r": 0.035,
+     "at": [
+      0,
+      2.02,
+      0
+     ],
+     "material": "gold"
+    }
+   ]
+  },
+  {
+   "name": "anello",
+   "op": "union",
+   "at": [
+    0.72,
+    -0.02,
+    0.75
+   ],
+   "rotate": [
+    0,
+    -28,
+    0
+   ],
+   "items": [
+    {
+     "shape": "torus",
+     "R": 0.5,
+     "r": 0.075,
+     "rotate": [
+      90,
+      0,
+      0
+     ],
+     "material": "gold"
+    },
+    {
+     "shape": "cylinder",
+     "r": 0.17,
+     "h": 0.1,
+     "at": [
+      0,
+      0.55,
+      0
+     ],
+     "round": 0.02,
+     "material": "gold"
+    },
+    {
+     "shape": "capsule",
+     "a": [
+      0,
+      -0.05,
+      0
+     ],
+     "b": [
+      0,
+      0.17,
+      0.02
+     ],
+     "r": 0.026,
+     "at": [
+      0,
+      0.55,
+      0
+     ],
+     "ring": {
+      "count": 6,
+      "radius": 0.21
+     },
+     "material": "gold"
+    },
+    {
+     "shape": "gem",
+     "r": 0.235,
+     "sides": 8,
+     "at": [
+      0,
+      0.72,
+      0
+     ],
+     "rotate": [
+      8,
+      12,
+      0
+     ],
+     "material": "ruby"
+    }
+   ]
+  }
+ ]
+}

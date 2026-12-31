@@ -1,0 +1,5 @@
+{
+ "name":"soglia","kind":"vault","mode":"proof","size":[576,720],"duration":6,"fps":24,"count":65536,
+ "recipe":{"bays":18,"power":5,"accent":"#ff2138"},
+ "shot":{"mark":"letters","marks":{"size":0.55,"pixels":0.87,"gain":2.4}}
+}

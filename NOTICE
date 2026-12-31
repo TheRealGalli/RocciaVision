@@ -1,0 +1,33 @@
+Roccia Vision
+
+The original Roccia Vision engine code and documentation are licensed under
+the Apache License, Version 2.0. See LICENSE for the complete terms.
+Prior grants and separately licensed components retain their own terms.
+The license does not cover personal projects or other user-supplied media.
+
+The Apache-2.0 notices on web/visions-player.js, web/visions-model.js and
+web/visions-react.jsx remain in force. LICENSES/NOTICE-previous.txt preserves
+the earlier notice. A reduced build may omit those web files.
+
+Fonts in engine/fonts, SIL Open Font License 1.1, unchanged except for the woff2 packaging:
+- Anton, The Anton Project Authors
+- Manrope, The Manrope Project Authors
+- JetBrains Mono, The JetBrains Mono Project Authors
+
+Not included, used if present:
+- @napi-rs/canvas, MIT
+- webgpu (Dawn, the Dawn & Tint Authors), BSD-3-Clause, optional
+- esbuild, react, react-dom, MIT, optional: they draw web pages and React elements inside a video
+- Depth Anything V2 Small (Lihe Yang et al.), Core ML version by Apple, Apache-2.0, optional, not included: it only measures distances in a photograph
+- ffmpeg, called as a separate program. Its licence depends on the build you install.
+- MediaPipe, OpenCV, NumPy and the Face Landmarker model are optional local analysis components supplied separately.
+The font notices and full OFL text are in engine/fonts/OFL.md.
+
+Geometry compilers installed via npm, each with its upstream licence:
+- d3-contour 4.0.2, d3-array 3.2.5 and internmap 2.0.3, ISC
+- simplify-js 1.2.4, BSD-2-Clause
+- @mapbox/martini 0.2.0, ISC
+- lindenmayer 1.5.4, MIT
+
+The bundled planar solver derives from lo-th/fullik and the math subset of
+three.js, MIT. See engine/vendor/fullik/LICENSE, THREE-LICENSE and README.md.
