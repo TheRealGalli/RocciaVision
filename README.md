@@ -24,7 +24,7 @@
 
 # Roccia Vision
 
-[**Download Vision 0.9.0**](https://github.com/TheRealGalli/RocciaVision/releases/download/v0.9.0/RocciaVision.zip) · [Roccia MCP](https://github.com/TheRealGalli/roccia-mcp) · [Choose modules](https://rocciamcp.com/modules.html) · [Roccia Audio](https://github.com/TheRealGalli/RocciaAudio) · [What’s new in 0.9.0](CHANGELOG.md)
+[**Download Vision 0.10.0**](https://github.com/TheRealGalli/RocciaVision/releases/download/v0.10.0/RocciaVision.zip) · [Roccia MCP](https://github.com/TheRealGalli/roccia-mcp) · [Choose modules](https://rocciamcp.com/modules.html) · [Roccia Audio](https://github.com/TheRealGalli/RocciaAudio) · [What’s new in 0.10.0](CHANGELOG.md)
 
 **An open-source engine for 3D design, physics, particle animation and film. Run it locally, with or without AI.**
 
@@ -75,6 +75,8 @@ Live speech uses local timing estimates. The browser voice can drift.
 Move a hand through a shape to trigger a sample or a visual change. Follow a face with a 3D mask on a live camera or local video. The mask tracks head pose, eyelids, brows, jaw and smile. The contact engine also accepts pointer positions and custom 3D points.
 
 Run `node live/room-cli.js` and open its local link in Chrome. Use the pointer first. For face and hand tracking run `node scripts/setup-tracking.js` once, then reload the page. Video stays on the device. Camera access starts with a click. A single camera estimates relative motion. Metric depth requires calibration.
+
+For a stage backdrop, ask for `{"do":"open","field":true,"zones":[]}` with `realtime`. Move the pointer up and down to transform 4,320 points from a sphere into a ring and a five-petal flower. With hand tracking, spread two hands to change the scale. **Proietta** fills the screen with the geometry and keeps the camera feed out of the picture. [Map gestures to your own scene](guides/realtime.md#geometria-da-palco)
 
 Ask an MCP client to open `realtime` with your zones or test the same gestures numerically with `do:"simulate"`. [Setup and examples](guides/realtime.md) · [Turn contacts into editable Audio tracks](https://github.com/TheRealGalli/RocciaAudio/blob/main/docs/contacts.md)
 

@@ -4,10 +4,11 @@ import {randomBytes} from 'node:crypto'
 import {fileURLToPath} from 'node:url'
 import {join} from 'node:path'
 import {realpathSync,statSync,readFileSync,createReadStream} from 'node:fs'
+import {validateBindings} from '../engine/realtime/signals.js'
 import {validateZones} from '../engine/realtime/contacts.js'
 
 const root=realpathSync(fileURLToPath(new URL('../',import.meta.url)))
-const modules=['live/room.js','live/inputs.js','live/mask.js','live/sampler.js',
+const modules=['live/field.js','engine/realtime/signals.js','live/room.js','live/inputs.js','live/mask.js','live/sampler.js',
  'engine/realtime/contacts.js','engine/realtime/face.js','engine/core/face-rig.js']
 const runtime=['vision_bundle.mjs','vision_wasm_internal.js','vision_wasm_internal.wasm']
 const models=['face_landmarker.task','hand_landmarker.task']
@@ -30,10 +31,15 @@ function tracking(){
  return {face:available&&present(models[0]),hands:available&&present(models[1])}
 }
 function config(input){
- if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(k=>!['zones','mask'].includes(k)))
-   throw Error('realtime: expected optional zones and mask')
- const {zones,mask}=input
+ if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(k=>!['zones','mask','field','bindings'].includes(k)))
+   throw Error('realtime: expected optional zones, mask, field and bindings')
+ const {zones,mask,field,bindings}=input
  const data={}
+ if(field!==undefined){
+  if(typeof field!=='boolean')throw Error('realtime: field must be boolean')
+  data.field=field
+ }
+ if(bindings!==undefined)data.bindings=validateBindings(bindings)
  if(zones!==undefined)data.zones=validateZones(zones)
  if(mask!==undefined){
   if(!mask||typeof mask!=='object'||Array.isArray(mask)||Object.keys(mask).some(k=>!['color','count'].includes(k)))

@@ -27,6 +27,8 @@ for(const mode of ['full','ai']){
   assert.equal(result.complete,true)
   assert.deepEqual(result.events.map(x=>x.type),['enter','hit','exit'])
   assert.ok(Math.abs(result.events[1].t-.1/3)<1e-8)
+  const controls=await run({do:'simulate',bindings:[{name:'gain',point:'one',property:'x',smoothing:0}],samples})
+  assert.deepEqual(controls.signals,{gain:.8})
   const long=await run({...probe,samples:Array.from({length:120},(_,i)=>({...samples[i%2],t:i*.1}))})
   assert.equal(long.complete,false)
   assert.equal(long.events.length,256)
@@ -38,7 +40,7 @@ for(const mode of ['full','ai']){
    assert.equal((await raw(tool,args(a))).isError,true)
   }
   assert.equal((await run({do:'check'})).active,false)
-  const room=await run({do:'open',zones})
+  const room=await run({do:'open',zones,field:true})
   assert.equal(room.active,true)
   assert.equal((await fetch(room.url)).status,200)
   assert.equal((await run({do:'open'})).url,room.url)
@@ -64,7 +66,7 @@ try{
  assert.ok(html.includes('\\u003ctest> $&')&&html.includes('#fed321'))
  const ping=u.origin+'/alive'+u.search
  assert.deepEqual(await (await fetch(ping)).json(),{active:true})
- for(const file of ['/live/room.js','/live/inputs.js','/live/sampler.js','/live/mask.js',
+ for(const file of ['/live/room.js','/live/field.js','/engine/realtime/signals.js','/live/inputs.js','/live/sampler.js','/live/mask.js',
   '/engine/core/face-rig.js','/engine/realtime/contacts.js','/engine/realtime/face.js']){
   const r=await fetch(u.origin+file)
   assert.equal(r.status,200,file)

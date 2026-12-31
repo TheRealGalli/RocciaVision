@@ -46,7 +46,7 @@ export function validateZones(zones){
  return out
 }
 
-function snapshot(points){
+export function snapshot(points){
  if(!Array.isArray(points)||points.length>128)fail('expected at most 128 points')
  const out=new Map()
  for(const p of points){

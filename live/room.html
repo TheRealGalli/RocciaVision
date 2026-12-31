@@ -29,6 +29,7 @@ aside{display:grid;gap:12px;align-content:start;min-width:0}
 #count{font:26px ui-monospace,monospace;color:#6fed95}
 #message{min-height:24px}.below{margin:15px 0}
 @media(max-width:900px){.grid{grid-template-columns:1fr}aside{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}canvas{max-height:58vh}}
+canvas:fullscreen{width:100vw;height:100vh;max-height:none;cursor:none;background:black}
 </style>
 </head>
 <body>
@@ -47,13 +48,15 @@ aside{display:grid;gap:12px;align-content:start;min-width:0}
 <p>Immagini e suoni restano in questa scheda. Il microfono è spento. Il video locale si apre senza audio.</p>
 </div>
 <aside>
+<section><div class="row"><label><input id="field" type="checkbox"> Geometria</label><button id="project">Proietta</button></div>
+<p>Muovi un dito per ruotare e cambiare forma. Allarga le mani per ingrandire. Proietta a schermo intero, Esc per uscire.</p></section>
 <section><h2>Tracciamento</h2><div class="tools"><label><input id="face" type="checkbox"> Volto</label><label><input id="hands" type="checkbox"> Mani</label><button id="apply">Applica</button></div>
 <p>Attiva la maschera o usa indice e pollice per attraversare le zone.</p>
 <div class="tools"><label><input id="preview" type="checkbox"> Prova maschera col puntatore</label><label><input id="showZones" type="checkbox" checked> Mostra zone</label></div></section>
 <section><div class="row"><h2>Zone</h2><label><input type="checkbox" id="edit"> Sposta</label></div>
 <div class="tools"><select id="zones" aria-label="Zona attiva"></select><button id="add">+ Zona</button><button id="remove" aria-label="Rimuovi zona">−</button></div>
 <label><input type="range" min="0.015" max="0.5" step="0.005" id="size" aria-label="Dimensione della zona"></label>
-<div class="tools"><label class="file">Scegli suono<input type="file" id="sample" accept="audio/*"></label><button id="save">Salva zone</button></div>
+<div class="tools"><label class="file">Scegli suono<input type="file" id="sample" accept="audio/*"></label><button id="save">Salva scena</button></div>
 <p id="sampleName"></p></section>
 <section><div class="row"><h2>Contatti</h2><span id="count">0</span></div>
 <p id="last">In attesa</p><div class="tools"><button id="export" disabled>Esporta per Audio</button><button id="clear">Azzera</button></div></section>

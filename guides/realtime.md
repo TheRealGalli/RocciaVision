@@ -1,4 +1,4 @@
-# Maschera e contatti in tempo reale
+# Geometria, maschera e contatti in tempo reale
 
 Una zona può rappresentare un tasto, una corda o un oggetto sulla scena. Quando un punto la attraversa, Vision calcola l’istante del contatto e la sua intensità. Puoi provare tutto con il puntatore. Per il volto e le mani serve il riconoscimento locale facoltativo.
 
@@ -42,7 +42,7 @@ Con `realtime` usa il primo esempio. Con `vision_run` usa il secondo. Apri nel b
 {"tool":"realtime","args":{"do":"open","zones":[{"id":"luce","shape":"circle","x":0.5,"y":0.5,"r":0.1}],"mask":{"color":"#ffd448","count":2600}},"path":"/url"}
 ```
 
-Dal terminale, nella cartella di Vision, esegui `node live/room-cli.js` oppure `node live/room-cli.js file.json`. Il file accetta i soli campi `zones` e `mask` dell’esempio, entrambi facoltativi.
+Dal terminale, nella cartella di Vision, esegui `node live/room-cli.js` oppure `node live/room-cli.js file.json`. Il file accetta i campi facoltativi `zones`, `mask`, `field` e `bindings`.
 
 1. Prova il puntatore oppure scegli **Attiva videocamera** o **Apri video**. Il video locale si apre senza audio. Seleziona **Sposta**, trascina le zone e poi disattiva **Sposta**.
 2. Per il riconoscimento esegui una volta `node scripts/setup-tracking.js`. Scarica circa 18,5 MB in `.cache/tracking`. Verifica i file con `node scripts/setup-tracking.js --check`. Ricarica la scheda, seleziona **Volto** o **Mani** e premi **Applica**.
@@ -65,10 +65,43 @@ La videocamera parte solo su azione della persona. Il microfono è disabilitato.
 
 ## Dalla prova alla scena
 
-Con **Prova maschera col puntatore** puoi controllare rotazione ed espressione senza videocamera. Il battito è sintetico. **Mostra zone** controlla solo la visualizzazione. Per una maschera senza interazioni passa `"zones":[]` e abilita solo Volto. Per riusare i parametri, scegli **Salva zone** e passa il file a `node live/room-cli.js zones.json`. I file dei suoni vanno selezionati a ogni sessione.
+Con **Prova maschera col puntatore** puoi controllare rotazione ed espressione senza videocamera. Il battito è sintetico. **Mostra zone** controlla solo la visualizzazione. Per una maschera senza interazioni passa `"zones":[]` e abilita solo Volto. Per riusare i parametri, scegli **Salva scena** e passa il file a `node live/room-cli.js zones.json`. I file dei suoni vanno selezionati a ogni sessione.
 
 Per collegare un altro effetto nel browser, ascolta `roccia:contact` sul canvas `screen`. In `event.detail` trovi `type`, `zone`, `point`, `t`, `speed`, `strength`. Un’installazione personalizzata può importare direttamente `Contacts` per usare punti provenienti da altri sensori. Una zona circolare nello spazio normalizzato appare ellittica se le proporzioni del quadro non sono quadrate.
 
 Fino a 4096 colpi rimangono in memoria. Usa la [guida di Roccia Audio](https://github.com/TheRealGalli/RocciaAudio/blob/main/docs/contacts.md) per trasformarli in tracce. Il convertitore è in `Roccia Audio/motore/scripts/import_contacts.py` dalla 0.15.2. Il tempo è quello della sessione, pause incluse. Per un video già registrato riavvialo senza pause dopo aver azzerato la prova. Il browser mostra un’anteprima e non salva il filmato.
 
 Per la webcam e il tracciamento di file usa Chrome recente con WebGL 2. Il caricamento dei modelli richiede la prima installazione facoltativa. Il server resta sul computer. Lascia la scheda visibile, altrimenti la videocamera si arresta.
+
+## Geometria da palco
+
+Chiedi al tuo assistente «Apri Vision con un fondale che cambia forma quando alzo la mano». Lo strumento `realtime` accetta questa configurazione.
+
+```json
+{"do":"open","field":true,"zones":[]}
+```
+
+Puoi anche attivare **Geometria** nella stanza. Muovi il puntatore in verticale o seleziona **Mani**, premi **Applica** e attiva la videocamera. Dal basso verso l’alto i 4.320 punti passano da una sfera a un anello e poi a un fiore. L’asse orizzontale controlla la rotazione. La velocità dà energia alle onde. La seconda mano inclina la figura e la distanza fra gli indici ne regola la dimensione.
+
+Sposta la finestra sul display desiderato e premi **Proietta**. Il quadro mostra solo la geometria su nero. Esc torna ai comandi e lascia attiva Geometria. Le zone eventualmente configurate continuano a produrre contatti e suoni anche se nascoste. Disattiva Geometria per vedere la sorgente o modificare le zone. **Salva scena** conserva le impostazioni iniziali della maschera, le zone attuali, la scelta della geometria e le associazioni ai controlli. Video, suoni e movimenti della prova restano fuori dal file.
+
+### Collegare un altro effetto
+
+Nel browser ascolta `roccia:signals` sul canvas `screen`. Ogni aggiornamento passa in `event.detail` un oggetto con valori fra 0 e 1. I nomi usati dalla dimostrazione sono `turn`, `tilt`, `shape`, `size` ed `energy`. Per un tuo proiettore, un oggetto o un effetto puoi scegliere altri nomi. Specificare `bindings` sostituisce le associazioni predefinite. Per provare un controllo indipendente con dati sintetici usa `realtime` così.
+
+```json
+{
+  "do":"simulate",
+  "bindings":[{"name":"apertura","point":"left-index","property":"distance","other":"left-thumb","range":[0,0.2],"smoothing":0}],
+  "samples":[{"t":0,"points":[{"id":"left-index","x":0.4,"y":0.5},{"id":"left-thumb","x":0.5,"y":0.5}]}]
+}
+```
+
+Il risultato finale `signals.apertura` vale circa 0,5. Con `vision_run` leggi solo `/signals/apertura`. L’assistente può così verificare la configurazione senza ricevere ogni fotogramma. Per controllare la forma con lo stesso gesto usa `"name":"shape"` in `open` con `field:true` e ometti `samples`.
+
+- Usa da 1 a 32 nomi distinti. Inizia con una lettera ASCII, poi usa lettere, cifre o trattini bassi fino a 32 caratteri.
+- `point` identifica un punto stabile. In stanza ci sono `left-index`, `left-thumb`, `right-index` e `right-thumb` secondo il rilevatore. Gli alias `primary` e `secondary` seguono gli indici o, in loro assenza, i puntatori. Il primo indice resta primario mentre è visibile. Specchio cambia la visualizzazione, le coordinate restano nel sistema della sorgente.
+- `property` legge `x`, `y`, `z`, `speed` (velocità XY in frazioni del quadro al secondo) o `distance` (distanza XY dal punto `other`). `range` mappa due valori distinti fra −1000 e 1000 a 0 e 1, saturando gli estremi. Inverti l’ordine per invertire la risposta. Il valore predefinito è `[0,1]`.
+- `smoothing` è la costante di tempo del filtro esponenziale in secondi, da 0 a 2. Il valore predefinito è 0,085. A zero la risposta è immediata. Senza misura il controllo torna a `rest` (di base 0,5). La velocità si interrompe se manca un punto o il tempo fra due misure supera 0,2 s.
+
+Per usare un rilevatore esterno importa `GestureSignals` da `engine/realtime/signals.js`. Crea una sola istanza con `new GestureSignals(bindings)`, chiama `update(t, points)` a ogni campione con lo stesso formato di `simulate` e `reset()` quando ricominci. Il calcolo è locale e indipendente da MCP.

@@ -1,5 +1,7 @@
 import {CameraSource} from './inputs.js'
 import {Sampler} from './sampler.js'
+import {GestureSignals} from '../engine/realtime/signals.js'
+import {drawField} from './field.js'
 import {drawMask} from './mask.js'
 import {FaceTracker,handPoints} from '../engine/realtime/face.js'
 import {Contacts,validateZones} from '../engine/realtime/contacts.js'
@@ -7,6 +9,9 @@ import {Contacts,validateZones} from '../engine/realtime/contacts.js'
 const el=id=>document.getElementById(id)
 const video=el('video'), canvas=el('screen'),ctx=canvas.getContext('2d')
 const config=JSON.parse(el('config').textContent)
+const signals=new GestureSignals(config.bindings)
+const field=el('field')
+field.checked=!!config.field
 const source=new CameraSource(video),sampler=new Sampler(),select=el('zones')
 const zones=validateZones(config.zones??[
  {id:'A',shape:'circle',x:.22,y:.48,r:.12},
@@ -42,8 +47,8 @@ el('add').onclick=()=>{
  do{id='Z'+(++serial)}while(zones.some(z=>z.id===id))
  zones.push({id,shape:'circle',x:.5,y:.35,r:.1})
  rebuild(id)
- el('edit').checked=true
- info('Trascina la nuova zona, poi disattiva Sposta per suonare.')
+ if(field.checked)info('Disattiva Geometria per spostare la zona.')
+ else{el('edit').checked=true;info('Trascina la nuova zona, poi disattiva Sposta per suonare.')}
 }
 el('remove').onclick=()=>{
  if(!active())return
@@ -81,7 +86,7 @@ function save(name,data){
  a.click()
  setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
-el('save').onclick=()=>save('zones.json',{zones,mask:config.mask})
+el('save').onclick=()=>save('zones.json',{zones,mask:config.mask,field:field.checked,bindings:config.bindings})
 el('export').onclick=()=>save('contacts.json',{format:'roccia-contacts/1',hits})
 el('clear').onclick=()=>{
  hits.length=0
@@ -93,6 +98,7 @@ el('clear').onclick=()=>{
 function reset(){
  contacts.reset()
  tracker.reset()
+ signals.reset()
  face=null
  hands=[]
  pointers.clear()
@@ -157,13 +163,28 @@ el('apply').onclick=async()=>{
   info('Tracciamento non disponibile. Verifica WebGL 2 ed esegui node scripts/setup-tracking.js nella cartella Vision. '+e.message)
  }finally{reset();el('apply').disabled=false}
 }
-el('mirror').onchange=el('edit').onchange=reset
+el('mirror').onchange=reset
+el('edit').onchange=()=>{
+ if(el('edit').checked&&field.checked){el('edit').checked=false;info('Disattiva Geometria per spostare le zone.')}
+ reset()
+}
 el('preview').onchange=()=>{
  if(el('preview').checked){
   stop()
+  field.checked=false
   el('preview').checked=true
   info('Prova sintetica. Muovi il puntatore in alto e in basso per cambiare espressione.')
  }
+}
+field.onchange=()=>{
+ if(field.checked){el('preview').checked=false;el('edit').checked=false;drag=null}
+ info(field.checked?'Geometria attiva. Le zone reagiscono anche se nascoste.':'Anteprima attiva.')
+}
+el('project').onclick=async()=>{
+ field.checked=true
+ field.onchange()
+ paint(now())
+ try{await canvas.requestFullscreen()}catch{info('Schermo intero non disponibile. La geometria resta visibile qui.')}
 }
 function point(e){
  const b=canvas.getBoundingClientRect(),s=Math.min(b.width/canvas.width,b.height/canvas.height)
@@ -210,6 +231,17 @@ canvas.onpointerup=canvas.onpointerleave=canvas.onpointercancel=e=>{
 }
 function paint(t){
  const w=canvas.width,h=canvas.height
+ const controls=signals.update(t,el('edit').checked?[]:[...hands,...pointers.values()])
+ canvas.dispatchEvent(new CustomEvent('roccia:signals',{detail:{...controls}}))
+ if(field.checked||document.fullscreenElement===canvas){
+  ctx.fillStyle='#000'
+  ctx.fillRect(0,0,w,h)
+  ctx.save()
+  if(el('mirror').checked){ctx.translate(w,0);ctx.scale(-1,1)}
+  drawField(ctx,w,h,t,controls)
+  ctx.restore()
+  return
+ }
  ctx.clearRect(0,0,w,h)
  ctx.save()
  if(el('mirror').checked){ctx.translate(w,0);ctx.scale(-1,1)}
@@ -259,20 +291,25 @@ function paint(t){
  }
  ctx.restore()
 }
-let lastPaint=-1
+let lastPaint=-1,lastDetection=-1
 function loop(){
  if(closed)return
  const t=now()
- if(!document.hidden&&t-lastPaint>=(mode||el('preview').checked?1/30:1/45)-.001){
+ if(!document.hidden&&t-lastPaint>=(mode||field.checked||el('preview').checked?1/30:1/45)-.001){
   lastPaint=t
   if(ready&&mode&&video.readyState>=2&&!video.paused&&lastVideo!==video.currentTime){
    lastVideo=video.currentTime
    try{
     const result=source.detect(t)
+    lastDetection=t
     face=tracker.update(t,result.face)
     hands=handPoints(result.hands)
     interact(t)
    }catch(e){ready=false;reset();error(e)}
+  }
+  if(mode&&t-lastDetection>.2&&!video.paused&&hands.length){
+   hands=[]
+   contacts.reset()
   }
   paint(t)
   const label=(mode||'Puntatore')+(ready?' · '+(face?'1 volto':'0 volti')+' · '+hands.length+' dita':'')

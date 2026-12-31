@@ -2,6 +2,11 @@
 
 Dates are in 2026.
 
+## 0.10.0 · 31 December
+
+- [Continuous gestures](guides/realtime.md#geometria-da-palco) map position, speed and distance to named controls. Reuse the same mapping with an external point tracker or test a trajectory through MCP.
+- A live example transforms 4,320 particles. Project just the geometry and keep contact zones active for sound. Save the scene configuration as JSON.
+
 ## 0.9.0 · 31 December
 
 - [Real-time interaction](guides/realtime.md) with a camera, a local video or a pointer. A local point mask follows one face. Hand and face recognition have a separate, optional setup.

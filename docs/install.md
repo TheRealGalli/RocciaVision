@@ -1,6 +1,6 @@
 # Installation
 
-Extract the [Vision ZIP](https://github.com/TheRealGalli/RocciaVision/releases/download/v0.9.0/RocciaVision.zip) into an empty location or alongside Roccia Audio. With the ZIP, skip the clone command. Run the remaining commands from the parent of the extracted folder.
+Extract the [Vision ZIP](https://github.com/TheRealGalli/RocciaVision/releases/download/v0.10.0/RocciaVision.zip) into an empty location or alongside Roccia Audio. With the ZIP, skip the clone command. Run the remaining commands from the parent of the extracted folder.
 For a new installation, run the commands below from your Roccia MCP workspace or another folder of your choice.
 The public Audio download does not contain Vision. If you already have Vision, keep its existing location.
 
