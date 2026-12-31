@@ -1,6 +1,6 @@
 # Installation
 
-Extract the [Vision ZIP](https://github.com/TheRealGalli/RocciaVision/releases/download/v0.8.0/RocciaVision.zip) into an empty location or alongside Roccia Audio. With the ZIP, skip the clone command. Run the remaining commands from the parent of the extracted folder.
+Extract the [Vision ZIP](https://github.com/TheRealGalli/RocciaVision/releases/download/v0.9.0/RocciaVision.zip) into an empty location or alongside Roccia Audio. With the ZIP, skip the clone command. Run the remaining commands from the parent of the extracted folder.
 For a new installation, run the commands below from your Roccia MCP workspace or another folder of your choice.
 The public Audio download does not contain Vision. If you already have Vision, keep its existing location.
 
@@ -17,6 +17,10 @@ npm test
 graphics chip, pictures and drawn films still work, slower. `VISIONS_GPU=0` turns the graphics chip off.
 
 `npm test` uses temporary folders. On a computer with 8 GB of memory run it once at a time, with nothing heavy open.
+
+## Optional live tracking
+
+After installation, run `node live/room-cli.js` for a pointer-only session. To add camera or local video recognition, run `node scripts/setup-tracking.js` in the source checkout or release ZIP. This downloads MediaPipe Tasks Vision and the face and hand models from npm and Google (about 18.5 MB). The installer checks their digests and keeps them outside Git. Run `node scripts/setup-tracking.js --check` to verify them offline. Use Chrome with WebGL 2. [Interactions](../guides/realtime.md)
 
 ## One workspace, two optional modules
 

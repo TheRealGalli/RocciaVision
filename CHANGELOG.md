@@ -2,6 +2,12 @@
 
 Dates are in 2026.
 
+## 0.9.0 · 31 December
+
+- [Real-time interaction](guides/realtime.md) with a camera, a local video or a pointer. A local point mask follows one face. Hand and face recognition have a separate, optional setup.
+- Reusable 2D and 3D zones report entry, hit and exit between samples. Simulate gestures through MCP, assign local sounds in the browser or export timed hits for Audio.
+- The room runs on loopback. Camera and audio samples stay in the tab. The microphone is never requested.
+
 ## 0.8.0 · 31 December
 
 - [Timed trails](guides/pose-path.md) for two or three matching poses. Each point moves when the path reaches it, with an optional radius. The [guided trail](examples/guided-trail.js) connects a slope simulation in metres and seconds to a particle shot.

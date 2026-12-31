@@ -41,11 +41,16 @@ try{
    'engine/core/rigid-player.js','engine/core/spatial-pair.js','engine/core/granular-pairs.js','engine/design-balance.js','engine/design-motion-check.js','engine/design-adaptive.js','engine/design-poses.js','engine/design-motion-balance.js','engine/design-section.js','engine/design-joints.js','engine/design-mass.js',
    'engine/core/rigid-box.js','engine/core/rigid-break.js','engine/core/rigid-cuts.js','engine/core/rigid-bonds.js','engine/core/rigid-groups.js','engine/core/granular-remap.js','engine/core/rigid-pose-buffer.js','engine/core/rigid-pose.js','engine/design-bom.js','engine/design-box-surfaces.js','engine/design-contact-map.js','engine/parametric-formulas.js'])
    assert.ok(files.has(file),'Missing '+file)
+ for(const file of ['mcp/realtime.js','engine/realtime/contacts.js','engine/realtime/face.js','live/room.html',
+    'guides/realtime.md','live/room-cli.js','live/room.js','live/inputs.js','live/mask.js','live/sampler.js','live/realtime-server.js'])
+   assert.ok(files.has(file),'Missing '+file)
  const call=(name,args)=>['tools/call',{name,arguments:args}]
  const requests=[['initialize',{protocolVersion:'2025-11-25',capabilities:{},clientInfo:{name:'local-test',version:'1'}}],
   ['tools/list',{}],['resources/list',{}],call('guide',{topic:'start'}),call('project',{}),
   call('performance',{kind:'song'}),call('references',{query:'local'}),call('worlds',{}),['prompts/list',{}],call('guide',{topic:'particles'}),call('particle_catalog',{kind:'environment'}),
   call('guide',{topic:'banco'}),call('prospettiva',{points:[[0,0,0],[20,10,0]],edges:[[0,1]],side:128})]
+ requests.push(call('realtime',{do:'simulate',zones:[{id:'pad',shape:'circle',x:.5,y:.5,r:.1}],
+  samples:[.2,.8].map((x,i)=>({t:i*.1,points:[{id:'index',x,y:.5}]}))}))
  // The normal check includes a drawn perspective. On a shared machine
  // keep the package and server checks, substituting a small CPU-only call.
  if(noRender)requests[12]=call('particle_catalog',{rigid:{seconds:.12,hz:100,bodies:[
@@ -64,6 +69,7 @@ try{
  }
  const [init,{tools},{resources},start,folder,brief,refs,worlds,{prompts},particleGuide,book]=replies.map(x=>x.result)
  assert.equal(init.serverInfo.version,pkg.version)
+ assert.equal(JSON.parse(replies[13].result.content[0].text).hits,1)
  assert.match(replies[11].result.content[0].text,/pennino_edit/)
  if(noRender)assert.equal(JSON.parse(replies[12].result.content[0].text).breaks.length,1)
  else assert.equal(replies[12].result.content[0].type,'image')
@@ -76,7 +82,7 @@ try{
  for(const name of ['particle_catalog','particle_video'])assert.ok(tools.find(t=>t.name===name).inputSchema.properties.rigid)
  assert.ok(tools.find(t=>t.name==='particles').inputSchema.properties.partition)
  assert.equal(inventory.size,tools.length)
- for(const name of 'seat_check sweep_check site_section motion_phrase profile_path visual_score particle_pack vision_preview studio_take motion_rig scene_set av_edit av_score prospettiva pennino_edit vision_bozza vision_lod studio_plan studio_probe blender_shot face_curves impact rig_pair quality delivery guide particles particle_video particle_catalog geometry trace_outline terrain_mesh branch_growth solve_chain cue_sheet shot_check lettering study face performance expression references parts anatomy project write patch read sketch look sheet check compare versions asset watch letters song music worlds morph render live job'.split(' '))assert.ok(inventory.has(name),name)
+ for(const name of 'seat_check sweep_check site_section motion_phrase profile_path visual_score particle_pack vision_preview studio_take motion_rig scene_set av_edit av_score prospettiva pennino_edit vision_bozza vision_lod studio_plan studio_probe blender_shot face_curves impact rig_pair quality delivery guide particles particle_video particle_catalog geometry trace_outline terrain_mesh branch_growth solve_chain cue_sheet shot_check lettering study face performance expression references parts anatomy project write patch read sketch look sheet check compare versions asset watch letters song music worlds morph render live realtime job'.split(' '))assert.ok(inventory.has(name),name)
  assert.ok(tools.find(t=>t.name==='performance').inputSchema.properties.detail)
  assert.ok(start.content[0].text.includes('Start'))
  assert.match(start.content[0].text,/particle_video/)

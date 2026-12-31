@@ -12,6 +12,7 @@ import {registerBlenderShot} from './blender-shot.js'
 import {registerImpact} from './impact.js'
 import {registerFaceCurves} from './face-curves.js'
 import {registerDelivery} from './delivery.js'
+import {registerRealtime} from './realtime.js'
 import {registerShapeTools} from './shape-tools.js'
 import {registerParticles} from './particles.js'
 import {registerGeometry} from './geometry.js'
@@ -47,6 +48,7 @@ registerBlenderShot(tool,{proj,s,n,b,txt,P})
 registerImpact(tool,{proj,s,n,b,txt,P})
 registerFaceCurves(tool,{proj,s,n,b,txt,P})
 registerDelivery(tool,{proj,s,n,b,txt,P})
+registerRealtime(tool,{txt})
 
 registerGeometry(tool,{proj,work,s,n,txt,P})
 registerLettering(tool,{proj,s,n,b,txt,dir:P.dir})

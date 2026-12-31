@@ -127,3 +127,7 @@ no right to use.
 
 Put tests in `tests/`, in the folder of their subject, and run `npm test`. [tests/README.md](tests/README.md) explains the
 folders. Before a delivery run `npm run check:package`: it installs the package in an empty place and tries its server.
+
+## Real-time interactions
+
+Use `realtime` with `do:"simulate"` to test contacts numerically, or `do:"open"` for a local room. Read [the guide](guides/realtime.md). The user starts the camera or selects a file in the page. Use `do:"check"` for tracking availability and `do:"close"` when finished. Ask before downloading the optional models. Keep session URLs and recordings private.

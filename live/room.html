@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roccia Vision · Interazioni</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f7f6f2;background:#0b0c0e;font:15px/1.5 system-ui,sans-serif}
+main{width:min(1320px,94%);margin:0 auto 30px}
+header,.row,.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+header{padding:18px 0;border-bottom:1px solid #323337;margin-bottom:22px}
+header b{font-size:23px;letter-spacing:-.05em}strong{color:#ffdc58}small,p{color:#bbbfc3}small{font-size:13px}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,3vw,40px);line-height:1.16;letter-spacing:-.05em}
+h2{font-size:17px;font-weight:600}p{margin-top:8px;font-size:14px}
+button,.file,select{background:#242629;color:#eee;border:1px solid #424549;padding:10px 13px;border-radius:9px;font:inherit;cursor:pointer;max-width:100%;min-height:43px}
+button:hover,.file:hover,select:hover{border-color:white}button:disabled{opacity:.5;cursor:default}
+button:focus-visible,select:focus-visible,.file:focus-within{outline:2px solid #ffdc58}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+input{accent-color:#ffdc58}input[type=range]{width:100%;margin:12px 0}
+#camera{background:#ffdc58;color:#121212;border:0;font-weight:650}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 318px;gap:22px;margin-top:22px}
+#stage{background:radial-gradient(ellipse at 50% 40%,#202831,transparent 72%),#0f1215;border:1px solid #34383b;border-radius:16px;overflow:hidden}
+canvas{display:block;width:100%;max-height:68vh;object-fit:contain;touch-action:none;cursor:crosshair}
+section{padding:17px 18px;border:1px solid #34363a;border-radius:14px;background:#15171a;min-width:0}
+aside{display:grid;gap:12px;align-content:start;min-width:0}
+.tools{margin-top:12px}#message,#sampleName,#last{overflow-wrap:anywhere}
+#stat,#last{font:13px ui-monospace,monospace;color:#6fed95}#last{max-width:100%}
+#count{font:26px ui-monospace,monospace;color:#6fed95}
+#message{min-height:24px}.below{margin:15px 0}
+@media(max-width:900px){.grid{grid-template-columns:1fr}aside{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}canvas{max-height:58vh}}
+</style>
+</head>
+<body>
+<main>
+<header><b>Roccia <strong>Vision</strong></b><small>Audio + Vision &nbsp; / &nbsp; Sessione locale</small></header>
+<div class="row"><h1>Interazioni in tempo reale</h1><span id="stat">Puntatore</span></div>
+<div class="grid">
+<div>
+<div id="stage"><canvas id="screen" width="960" height="600" aria-label="Anteprima delle zone interattive e della maschera"></canvas></div>
+<video id="video" playsinline muted hidden></video>
+<div class="tools"><button id="camera">Attiva videocamera</button>
+<label class="file">Apri video<input type="file" accept="video/*" id="file"></label>
+<button id="play" disabled>Pausa</button><button id="stop">Ferma</button>
+<label><input type="checkbox" id="mirror"> Specchio</label></div>
+<p id="message" role="status">Attraversa le forme con il puntatore. Per toccarle trascina un dito da fuori verso il centro.</p>
+<p>Immagini e suoni restano in questa scheda. Il microfono è spento. Il video locale si apre senza audio.</p>
+</div>
+<aside>
+<section><h2>Tracciamento</h2><div class="tools"><label><input id="face" type="checkbox"> Volto</label><label><input id="hands" type="checkbox"> Mani</label><button id="apply">Applica</button></div>
+<p>Attiva la maschera o usa indice e pollice per attraversare le zone.</p>
+<div class="tools"><label><input id="preview" type="checkbox"> Prova maschera col puntatore</label><label><input id="showZones" type="checkbox" checked> Mostra zone</label></div></section>
+<section><div class="row"><h2>Zone</h2><label><input type="checkbox" id="edit"> Sposta</label></div>
+<div class="tools"><select id="zones" aria-label="Zona attiva"></select><button id="add">+ Zona</button><button id="remove" aria-label="Rimuovi zona">−</button></div>
+<label><input type="range" min="0.015" max="0.5" step="0.005" id="size" aria-label="Dimensione della zona"></label>
+<div class="tools"><label class="file">Scegli suono<input type="file" id="sample" accept="audio/*"></label><button id="save">Salva zone</button></div>
+<p id="sampleName"></p></section>
+<section><div class="row"><h2>Contatti</h2><span id="count">0</span></div>
+<p id="last">In attesa</p><div class="tools"><button id="export" disabled>Esporta per Audio</button><button id="clear">Azzera</button></div></section>
+</aside>
+</div>
+</main>
+<script type="application/json" id="config">{{CONFIG}}</script>
+<script type="module" src="/live/room.js"></script>
+</body></html>
