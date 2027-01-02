@@ -1,8 +1,4 @@
 <p align="center">
-  <img src="docs/roccia-vision.jpg" alt="Roccia Vision · a gold mask dissolving into particles" width="100%">
-</p>
-
-<p align="center">
   <a href="https://modelcontextprotocol.io"><img src="https://img.shields.io/badge/MCP-server-111111?style=for-the-badge" alt="MCP server"></a>
   <a href="package.json"><img src="https://img.shields.io/badge/node-20%2B-111111?style=for-the-badge" alt="Node.js 20 or later"></a>
   <a href="#safety"><img src="https://img.shields.io/badge/runs-on%20your%20computer-b08d3c?style=for-the-badge" alt="Runs on your computer"></a>
@@ -35,29 +31,25 @@ Roccia Vision is an open-source engine for particle animation, 3D design and phy
 
 ## Watch
 
-<table>
-  <tr>
-    <td width="33%" valign="top">
-      <a href="https://rocciamcp.com/reel/ruby.mp4"><img src="docs/reel/ruby.webp" alt="Ruby" width="100%"></a><br>
-      <b>Ruby</b><br><sub>Thin slabs walk like a spring toy on the snare, stretch in the air and tie themselves into a ring.</sub>
-    </td>
-    <td width="33%" valign="top">
-      <a href="https://rocciamcp.com/reel/pinball.mp4"><img src="docs/reel/pinball.webp" alt="Pinball" width="100%"></a><br>
-      <b>Pinball</b><br><sub>The ball hits a target on every cowbell note. The plunger fires it back on the drop.</sub>
-    </td>
-    <td width="33%" valign="top">
-      <a href="https://rocciamcp.com/reel/cube.mp4"><img src="docs/reel/cube.webp" alt="Cube" width="100%"></a><br>
-      <b>Cube</b><br><sub>A puzzle made of light bulbs turns one move at a time, bursts open in the silence and solves itself.</sub>
-    </td>
-  </tr>
-</table>
+### Roccia Karats · RE01
 
-**Click a picture for the whole Reel with sound.** Each one lasts about 15 seconds and draws a million points at 1080×1920.
-The web copies are smaller. The music comes from [Roccia Audio](https://github.com/TheRealGalli/RocciaAudio#listen) projects,
-so the picture reads the exact time of each hit from the score.
+[![RE01, silver mask, emeralds in orbit and the silver breaking into points](https://rocciamcp.com/demo/re01.jpg)](https://rocciamcp.com/demo/re01.mp4)
 
-The scenes of these three Reels are not in the repository. For a first film of your own, start from the
-[speaking mask](examples/videoclips/README.md).
+**[▶ Watch Il Sigillo with vocals and music · 2:18](https://rocciamcp.com/demo/re01.mp4)** · [Open Studio → Demo → Vision](https://rocciamcp.com/)
+
+A silver mask holds 79 emeralds. The first request was to reveal it on the first word of the song. Then came a change in chat. Keep the centre stone still, send the other 78 into orbit, and bring each one back to its own seat.
+
+| Model | Film | Computer |
+| --- | --- | --- |
+| 1,986,804 points in 565 groups | 4,140 frames at 1080 × 1920, 30 fps | Apple M1, 8 GB RAM |
+
+[**Before · Velo 06**](https://rocciamcp.com/demo/re01-06.mp4) · [**After · Danza 07 at 01:00**](https://rocciamcp.com/demo/re01.mp4#t=60)
+
+The first link shows a silent 15.2-second excerpt. The second opens the same moment in the finished film. Two short spans changed, the orbit and the closing signature. The production reused **3,319 frames (80.2%)** from the previous cut and rendered 821 again. The audio track stayed identical.
+
+With the model and song already prepared, the full Velo 06 pass took **about 26 minutes** from chat request to delivery. The Danza 07 revision took **about 12 minutes**. These are elapsed times from one production, excluding earlier design and tests. The artist directed the changes in chat without opening a 3D application or a video editor.
+
+Vision supplied the particle model and scene workflow. Custom Metal code handled the optics and motion for this production. The public demo includes a 60,000-point inspection copy, selected studies and the film. The private production code stays with the project.
 
 ## New in 1.1
 
@@ -68,11 +60,6 @@ Ask your AI to plan a shot, build one component and reuse it across the scene. T
 - [Reuse an effect, material or camera move in another project](guides/studio11-recipes.md)
 
 ## New in 1.0: smooth surfaces and points from one scene
-
-<p align="center">
-  <img src="docs/one-scene.webp" alt="Left, a gyroscope with smooth metal and enamel surfaces turning on its stand. Right, the same object made of points. It twists like rubber, dissolves into a cloud and rebuilds itself" width="100%">
-</p>
-<p align="center"><sub>Left, the <a href="examples/solid-orbit.json">example scene</a> as smooth surfaces. Right, a million points sampled from the same 72 parts, enlarged for the point engine. It twists like rubber on a fixed base, dissolves into a cloud, then every point returns to its place.</sub></p>
 
 Version 1.0 adds a second way to draw a film: smooth surfaces, with shadows, reflections and depth of field.
 Both start from the same scene file, so you can photograph an object and then make it move like soft matter.
@@ -124,11 +111,6 @@ You can work at three levels. Edit a number in a scene, write a new shape as a f
 [change the engine itself](#change-the-engine). An MCP client can make those edits with you. The engine runs on
 your computer, with no rendering credits or watermark. Your AI provider may charge for its own services.
 
-<p align="center">
-  <img src="docs/gallery.jpg" alt="A microphone half solid gold and half points, a rose, a record player, a cassette, a galaxy, a black hole, a tree and a fractal" width="100%">
-</p>
-<p align="center"><sub>The microphone shows the surface and its underlying points. The examples below use local geometry and simulations. The cover is an illustration.</sub></p>
-
 ## A shape is a file you can read
 
 The mask starts with a face, a cut for the eyes and a metal. The [whole file](examples/maschera.json)
@@ -144,6 +126,8 @@ adds nose, brows and lips in the same way.
 Change `0.2` to `0.36` and the eyes open wide. For a blink, keep the same geometry and move its points.
 
 ## A face for a visual agent
+
+This separate example shows a live interaction outside the RE01 film.
 
 *“Mi senti? Parliamo?”* The mask lowers its brows, blinks in the pause and lifts its brows on the first *a* of *Parliamo*.
 
@@ -232,13 +216,11 @@ Start from [scenes](guides/scene.md), [geometry](guides/geometry.md), [3D models
 
 ## From parts to motion
 
-<p align="center">
-  <img src="docs/assembly.jpg" alt="The same 16-part bearing study assembled and exploded along its axis, with two covers, two rings and twelve gold balls" width="100%">
-</p>
+| Studio 11 · Centre stone | Studio 12 · Continuous bridge | Studio 13 · Lift |
+| --- | --- | --- |
+| ![Central seat study](https://rocciamcp.com/demo/re01-11.jpg) | ![Revised silver bridge](https://rocciamcp.com/demo/re01-12.jpg) | ![Stone separated from its seat](https://rocciamcp.com/demo/re01-13.jpg) |
 
-Both views use the same 43,000 points. The twelve balls move as a group. The rings and covers keep their own IDs.
-The [figure script](scripts/readme-figures.js) takes the offsets from `design_3d`. This is a geometric study of
-the parts, without bearing loads or a claim that every extraction path is clear.
+The bridge changed between studies. In the film, each stone has a stable identifier and an axis to guide its return. The production checked the gaps between moving stones at 379 sampled poses. Manufacturing tolerances require separate verification.
 
 - **Build** a [parametric assembly](guides/design-3d.md) with named dimensions, constraints, sections and a bill of materials.
 - **Check** the gap between a shaft and a bore over an insertion stroke. Include diameter tolerances and
@@ -277,11 +259,6 @@ Try another value for `forceN` or change the list of sections. See [the model an
 </details>
 
 ## To design and to study
-
-<p align="center">
-  <img src="docs/design.jpg" alt="One house in lines, in points and built, then a pendant and a brooch made of points, the nodal lines of a vibrating plate and a mathematical attractor" width="100%">
-</p>
-<p align="center"><sub>The house is <a href="examples/casa.json">one file</a> seen from one place: lines, points, built. The pendant and the brooch are studies for Roccia Karats. The last two are the nodal figure of a vibrating plate and an attractor.</sub></p>
 
 | Field | What you can do |
 |---|---|
