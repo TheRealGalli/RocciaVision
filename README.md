@@ -10,6 +10,8 @@
 </p>
 
 <p align="center">
+  <a href="#watch"><b>Watch</b></a> ·
+  <a href="#new-in-10-smooth-surfaces-and-points-from-one-scene"><b>New in 1.0</b></a> ·
   <a href="#start-in-one-sentence"><b>Start</b></a> ·
   <a href="#real-time-interaction"><b>Real time</b></a> ·
   <a href="#a-face-for-a-visual-agent"><b>Visual agents</b></a> ·
@@ -26,11 +28,84 @@
 
 [**Download Vision 1.0.0**](https://github.com/TheRealGalli/RocciaVision/releases/download/v1.0.0/RocciaVision.zip) · [Roccia MCP](https://github.com/TheRealGalli/roccia-mcp) · [Choose modules](https://rocciamcp.com/modules.html) · [Roccia Audio](https://github.com/TheRealGalli/RocciaAudio) · [What’s new in 1.0.0](CHANGELOG.md)
 
-**An open-source engine for 3D design, physics, particle animation and film. Run it locally, with or without AI.**
+**Describe a film to your AI. It writes the scene as files you can read, and your computer draws every frame.**
+
+Roccia Vision is an open-source engine for particle animation, 3D design and physics. It runs locally, with or without AI.
+
+## Watch
+
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <a href="https://rocciamcp.com/reel/ruby.mp4"><img src="docs/reel/ruby.webp" alt="Ruby" width="100%"></a><br>
+      <b>Ruby</b><br><sub>Thin slabs walk like a spring toy on the snare, stretch in the air and tie themselves into a ring.</sub>
+    </td>
+    <td width="33%" valign="top">
+      <a href="https://rocciamcp.com/reel/pinball.mp4"><img src="docs/reel/pinball.webp" alt="Pinball" width="100%"></a><br>
+      <b>Pinball</b><br><sub>The ball hits a target on every cowbell note. The plunger fires it back on the drop.</sub>
+    </td>
+    <td width="33%" valign="top">
+      <a href="https://rocciamcp.com/reel/cube.mp4"><img src="docs/reel/cube.webp" alt="Cube" width="100%"></a><br>
+      <b>Cube</b><br><sub>A puzzle made of light bulbs turns one move at a time, bursts open in the silence and solves itself.</sub>
+    </td>
+  </tr>
+</table>
+
+**Click a picture for the whole Reel with sound.** Each one lasts about 15 seconds and draws a million points at 1080×1920.
+The web copies are smaller. The music comes from [Roccia Audio](https://github.com/TheRealGalli/RocciaAudio#listen) projects,
+so the picture reads the exact time of each hit from the score.
+
+The scenes of these three Reels are not in the repository. For a first film of your own, start from the
+[speaking mask](examples/videoclips/README.md).
+
+## New in 1.0: smooth surfaces and points from one scene
+
+<p align="center">
+  <img src="docs/one-scene.webp" alt="Left, a gyroscope with smooth metal and enamel surfaces turning on its stand. Right, the same object made of points. It twists like rubber, dissolves into a cloud and rebuilds itself" width="100%">
+</p>
+<p align="center"><sub>Left, the <a href="examples/solid-orbit.json">example scene</a> as smooth surfaces. Right, a million points sampled from the same 72 parts, enlarged for the point engine. It twists like rubber on a fixed base, dissolves into a cloud, then every point returns to its place.</sub></p>
+
+Version 1.0 adds a second way to draw a film: smooth surfaces, with shadows, reflections and depth of field.
+Both start from the same scene file, so you can photograph an object and then make it move like soft matter.
+
+| | Smooth surfaces | Points |
+|---|---|---|
+| **Use them for** | Product shots, objects, glass | Things that bend, dissolve, rebuild or follow a song |
+| **Shape** | Spheres, boxes, cylinders, capsules and rings, up to 512 in a scene | Any formula, lettering, and your own GLB, OBJ, STL or PLY files |
+| **Motion** | Each part follows keyframes, which can come from the score | The whole body can have mass, inertia and damping |
+| **Sound** | The film comes out silent, then you add the track | The film is made with its song, hit by hit |
+| **Not there yet** | Light bouncing between objects, caustics. Glass runs on the CPU only | Real refraction. Films need a graphics chip |
+
+To twist an object, give the shot an elastic body and pin one side. `scatter` turns it into a cloud and brings it back.
+
+```json
+{"effect":"elastic","set":{
+  "elastic":{"pin":"bottom","origin":[90,190,0],"radius":130,"twist":3300,"push":[1000,-650,0],"hit":"kick"},
+  "scatter":"0.44*smooth(3,4,T)*(1-smooth(4.4,5.6,T))"}}
+```
+
+With `"hit":"kick"` the twist lands on every kick of your song. `T` is the time in seconds. [Elastic matter](guides/materia.md)
+lists the numbers you can change.
+The [1.0 workflow](guides/vision-one.md) goes from the first preview to the film.
+
+## What makes it different
+
+| | What happens | Strong at | Weak at |
+|---|---|---|---|
+| **AI video model** | A model predicts the pixels | People, faces, realism | Changing one detail means generating the clip again |
+| **Blender** | A complete 3D program, by hand or driven by an AI | Realism, characters, manual control | Large and general. You build the link with the music yourself |
+| **Roccia Vision** | The AI writes shape, motion and camera. The engine computes the frames | Objects that bend, break, rebuild and follow a song | Realistic faces, hands, fur, crowds and full light simulation |
+
+Most particle systems emit dots for smoke or sparks. Here the dots *are* the object. Each one remembers its position,
+its colour, the direction it faces and the part it belongs to. A cube can burst and close again with every piece in its place.
+
+**What a Reel costs.** Across 23 Reels made with Claude Opus 5.6, the model wrote about 45,000 to 50,000 tokens per Reel,
+plus the context it read again along the way. The final render takes about a minute on an M1 Mac with 8 GB.
+This leaves out previews, the music and the work on the engine.
+
+## What you can edit
 
 Open the extracted folder in your MCP client and ask it to read [AGENTS.md](AGENTS.md). If you downloaded the complete Roccia MCP workspace, open its root folder. Follow the [setup guide](docs/install.md) to install dependencies.
-
-**New in 1.0** · Build a product shot with editable solids, preview smooth glass on CPU, add particles and check the camera and rendering budget. Reuse a saved scene for a still, a model or a film. The [workflow guide](guides/vision-one.md) covers the tools, local library and limits.
 
 Start with a mechanism. Give each piece a name and a dimension. Pull it apart to explain how it works, follow a
 collision in slow motion or make the pieces fall into place on the beat. The geometry lives in a readable file.
