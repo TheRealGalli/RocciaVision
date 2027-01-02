@@ -11,7 +11,8 @@
 
 <p align="center">
   <a href="#watch"><b>Watch</b></a> ·
-  <a href="#new-in-10-smooth-surfaces-and-points-from-one-scene"><b>New in 1.0</b></a> ·
+  <a href="#new-in-11"><b>New in 1.1</b></a> ·
+  <a href="#new-in-10-smooth-surfaces-and-points-from-one-scene"><b>Surfaces and points</b></a> ·
   <a href="#start-in-one-sentence"><b>Start</b></a> ·
   <a href="#real-time-interaction"><b>Real time</b></a> ·
   <a href="#a-face-for-a-visual-agent"><b>Visual agents</b></a> ·
@@ -26,7 +27,7 @@
 
 # Roccia Vision
 
-[**Download Vision 1.0.0**](https://github.com/TheRealGalli/RocciaVision/releases/download/v1.0.0/RocciaVision.zip) · [Roccia MCP](https://github.com/TheRealGalli/roccia-mcp) · [Choose modules](https://rocciamcp.com/modules.html) · [Roccia Audio](https://github.com/TheRealGalli/RocciaAudio) · [What’s new in 1.0.0](CHANGELOG.md)
+[**Download Vision 1.1.0**](https://github.com/TheRealGalli/RocciaVision/releases/download/v1.1.0/RocciaVision.zip) · [Roccia MCP](https://github.com/TheRealGalli/roccia-mcp) · [Choose modules](https://rocciamcp.com/modules.html) · [Roccia Audio](https://github.com/TheRealGalli/RocciaAudio) · [What’s new in 1.1.0](CHANGELOG.md)
 
 **Describe a film to your AI. It writes the scene as files you can read, and your computer draws every frame.**
 
@@ -57,6 +58,14 @@ so the picture reads the exact time of each hit from the score.
 
 The scenes of these three Reels are not in the repository. For a first film of your own, start from the
 [speaking mask](examples/videoclips/README.md).
+
+## New in 1.1
+
+Ask your AI to plan a shot, build one component and reuse it across the scene. The new `vision_studio` tool can combine opaque 3D surfaces and glowing particles under one camera, check the framing and estimate memory before rendering. It exports a still or a silent film. For an existing clip, the planner can also suggest a cut, colour adjustment or overlay.
+
+- [Plan and assemble a scene](guides/studio11.md)
+- [Compare rendering options and memory estimates](guides/studio11-comparisons.md)
+- [Reuse an effect, material or camera move in another project](guides/studio11-recipes.md)
 
 ## New in 1.0: smooth surfaces and points from one scene
 

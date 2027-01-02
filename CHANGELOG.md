@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0 · 2 January 2027
+
+- Choose editing or compositing based on source and brief. Estimate CPU work for local and simulated memory profiles.
+- Save numeric recipes for reusable geometry, motion, lighting, materials, cameras and effects in a dedicated project archive.
+- Study a brief, reuse opaque components, bind contact poses and composite light strands with shared camera depth.
+- Save immutable revisions, inspect framing, estimate cost and export a PNG or silent MP4 on CPU.
+- Read the [workflow and limits](guides/studio11.md).
+
 ## 1.0.0 · 2 January 2027
 
 - Plan a shot with the nine areas of vision_toolkit in the main server.

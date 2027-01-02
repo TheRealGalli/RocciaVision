@@ -72,6 +72,11 @@ try{
  requests.push(call('solid_studio',{op:'validate',example:'orbit'}),call('vision_toolkit',{}),
   call('solid_studio',{op:'preflight',scene:{size:[64,48],materials:{glass:{transmission:1}},objects:[{id:'ball',material:'glass'}]}}),
   call('guide',{topic:'vision-one'}))
+ for(const file of ['mcp/studio11.js','engine/studio11/pipeline.js','engine/studio11/adaptive.js','engine/studio11/strategy.js','engine/studio11/portable.js','guides/studio11-recipes.md','guides/studio11-comparisons.md','guides/studio11.md'])assert.ok(files.has(file),'Missing '+file)
+ requests.push(call('vision_studio',{op:'plan',brief:'Film di un reattore con bobine di rame e filamenti luminosi'}),
+  call('vision_studio',{op:'preflight',example:'arc',settings:{width:320,height:240}}),
+  call('vision_studio',{op:'compare',example:'arc',settings:{width:720,height:540},options:{profiles:[8192,102400]}}),
+  call('vision_studio',{op:'plan',brief:'Aggiungi nebbia sul mio video'}))
  // The normal check includes a drawn perspective. On a shared machine
  // keep the package and server checks, substituting a small CPU-only call.
  if(noRender)requests[12]=call('particle_catalog',{rigid:{seconds:.12,hz:100,bodies:[
@@ -90,6 +95,13 @@ try{
  }
  const [init,{tools},{resources},start,folder,brief,refs,worlds,{prompts},particleGuide,book]=replies.map(x=>x.result)
  assert.equal(init.serverInfo.version,pkg.version)
+ assert.ok(tools.some(t=>t.name==='vision_studio'))
+ const plan11=JSON.parse(replies[18].result.content[0].text)
+ assert.equal(plan11.decision.mode,'hybrid')
+ assert.equal(plan11.route.tool,'vision_studio')
+ assert.equal(JSON.parse(replies[19].result.content[0].text).pass,true)
+ assert.deepEqual(JSON.parse(replies[20].result.content[0].text).profiles.map(p=>p.ramMiB),[8192,102400])
+ assert.equal(JSON.parse(replies[21].result.content[0].text).path,'overlay')
  assert.equal(JSON.parse(replies[15].result.content[0].text).length,9)
  assert.equal(JSON.parse(replies[16].result.content[0].text).photo.memory.plannedBackend,'cpu')
  assert.match(replies[17].result.content[0].text,/solid_studio/)

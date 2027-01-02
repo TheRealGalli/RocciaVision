@@ -2,7 +2,7 @@
 
 The [Roccia MCP workspace](https://github.com/TheRealGalli/roccia-mcp) includes both modules. If you have it, skip cloning and downloading Vision. Start in the extracted Roccia MCP folder.
 
-For Vision alone, extract the [Vision ZIP](https://github.com/TheRealGalli/RocciaVision/releases/download/v1.0.0/RocciaVision.zip) into an empty location or alongside Roccia Audio. With the ZIP, skip the clone command. Run the remaining commands from the parent of the extracted folder.
+For Vision alone, extract the [Vision ZIP](https://github.com/TheRealGalli/RocciaVision/releases/download/v1.1.0/RocciaVision.zip) into an empty location or alongside Roccia Audio. With the ZIP, skip the clone command. Run the remaining commands from the parent of the extracted folder.
 For a new installation, run the commands below from your Roccia MCP workspace or another folder of your choice.
 The public Audio download does not contain Vision. If you already have Vision, keep its existing location.
 

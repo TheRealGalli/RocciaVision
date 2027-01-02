@@ -1,5 +1,9 @@
 # For AI agents: install and use Roccia Vision
 
+For complex 3D, mechanical or hybrid visuals, start with `vision_studio` op `plan` and [Studio 1.1](guides/studio11.md). Study the references by time, identify repeated components, contacts, materials and camera. Keep observations and assumptions distinct. Reuse local revisions. Choose solid_studio for transmission, particles and particle_video for large point-cloud shots, vision_studio for opaque parts with light strands and common depth. Preview key poses, save, preflight the pinned revision and verify the actual output. Studio 1.1 films are silent.
+
+For edits and effects on existing footage, use the same plan with input.source video or photo. Preserve the source and verify audio handling. For Studio scenes use [compare](guides/studio11-comparisons.md) before export, check memory pressure and preflight the pinned revision. Design effects to fit the brief. Save reusable numeric components as [project recipes](guides/studio11-recipes.md). Copy only explicitly selected parameters and keep private media in its original project.
+
 Read guides/vision-one.md for the 1.0 workflow. Use vision_toolkit in the existing server. Start with solid_studio inventory for existing solids, preflight before expensive exports, then use a pinned request only after reviewing warnings. Keep user projects, extensions and backups local.
 
 The user gave you this repository so you can build shapes, 3D models, pictures, films and elements for websites with

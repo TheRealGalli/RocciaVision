@@ -24,7 +24,7 @@ function tool(name,description,properties,required,run,readOnly){
  return {name,description,inputSchema:{type:'object',properties,required,additionalProperties:false},
   annotations:{readOnlyHint:readOnly,destructiveHint:!readOnly,openWorldHint:!readOnly},run}
 }
-const INSTRUCTIONS='Local Vision. Use vision_help for tool names and fields. vision_run executes one tool unless validateOnly:true. Check its permissions and effects first. Use guide with topic start, then particles and direction for 3D. Use section index then a heading. Keep models in 3D. Inspect particle_catalog, preview with vision_preview, save only the chosen particle_video. Check quality and delivery. Keep masters. No external actions without permission. For a correction reuse base with edits. Refs are temporary in this process. See guide ai.'
+const INSTRUCTIONS='Local Vision. Use vision_run tool vision_studio with op plan and guide studio11 for visuals and edits. For Studio use op compare then preflight. Use vision_help for tool names and fields. vision_run executes one tool unless validateOnly:true. Check its permissions and effects first. Use guide with topic start, then particles and direction for 3D. Use section index then a heading. Keep models in 3D. Inspect particle_catalog, preview with vision_preview, save only the chosen particle_video. Check quality and delivery. Keep masters. No external actions without permission. For a correction reuse base with edits. Refs are temporary in this process. See guide ai.'
 
 function textValue(text){
  try{return JSON.parse(text)}catch{return text}

@@ -259,6 +259,24 @@ export function renderOptions(o){
   if(o.as==='mesh')return {...o,as:'model'}
   return o
 }
+// Claim the model slot before entering the shared render queue. Otherwise
+// several long, obsolete video drafts can block the requested RVP export.
+// A new asset is indexed directly, without presenting the old JPEG as a model.
+export async function foreground(p,n,options,execute){
+ let slot
+ if(autoPreview()&&options?.as==='particles'){
+  const scene=read(p,n)
+  if(scene?.objects)slot=checkpoint(need(p),n,{model:true,retainPrevious:false})
+ }
+ try{
+  const result=await execute()
+  slot?.finish(true,result?.files?.[0])
+  return result
+ }catch(error){
+  slot?.finish(false)
+  throw error
+ }
+}
 export async function output(p,n,{as='image',quality='standard',time=0,detail,count,width,paper,attributes,model,onProgress=()=>{},from,to,instagram}={}){const d=load(p,n),base=need(p),out=path.join(base,'out');fs.mkdirSync(out,{recursive:true});const F=e=>path.join(out,`${n}${e}`),rel=f=>path.relative(base,f)
   if(d.acts){const V=await clip(p,d);if(as==='image'||as==='frame'){const q=F(`-${time.toFixed(2)}s.png`);fs.writeFileSync(q,(await V.frame(time)).toBuffer('image/png'));return{files:[rel(q)]}}if(as!=='film')throw new Error('a videoclip can be exported as "film" or as a single "frame" (with "time")');const part=from!==undefined||to!==undefined,q=F(`${quality==='draft'?'-draft':''}${part?`-${from||0}-${to??V.end}`:''}.mp4`)
     let r
@@ -325,5 +343,5 @@ export async function runJob(f){
  if(pending&&(j.id!==pending||j.pid!==process.pid||j.state!=='running'))return
 
 if(j.kind==='solids')return (await import('./solids/worker.js')).work(f)
-j.pid=process.pid;let last=0;const put=()=>{const t=f+'.tmp';fs.writeFileSync(t,JSON.stringify(j));fs.renameSync(t,f)};put();try{j.result=await withHeavyJob('render '+j.project,()=>output(j.project,j.name,{...j.options,onProgress:v=>{j.progress=+v.toFixed(3);if(Date.now()-last>700){last=Date.now();put()}}}),{timeoutMs:600000});j.state='done';j.progress=1}catch(e){j.state='failed';j.error=e.message}j.finished=Date.now();put()}
+j.pid=process.pid;let last=0;const put=()=>{const t=f+'.tmp';fs.writeFileSync(t,JSON.stringify(j));fs.renameSync(t,f)};put();try{j.result=await foreground(j.project,j.name,j.options,()=>withHeavyJob('render '+j.project,()=>output(j.project,j.name,{...j.options,onProgress:v=>{j.progress=+v.toFixed(3);if(Date.now()-last>700){last=Date.now();put()}}}),{timeoutMs:600000}));j.state='done';j.progress=1}catch(e){j.state='failed';j.error=e.message}j.finished=Date.now();put()}
 export{SHAPES,PRESETS,LIGHTS}

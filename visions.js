@@ -88,12 +88,13 @@ const C={
   async list(){log(P.list())},async new(p){log(P.create(p))},async worlds(n){log(await P.worldList(n))},async check(p,n){log(await P.check(p,n))},async sketch(p,n){const s=await P.sketch(p,n,o);show(s.canvas,p,n+'-sketch.jpg')},async look(p,n){const r=await P.look(p,n,o);show(r.canvas,p,n+(o.near?'-near':'')+'-look.jpg');log(r.info)},async sheet(p,n){const r=await P.sheet(p,n,o);show(r.canvas,p,n+'-sheet.jpg');log(r.info)},async compare(p,x,y){const r=await P.compare(p,x,y);show(r.canvas,p,'compare.jpg');log(r.info)},async import(p,f){log(await P.importAsset(p,f,o.as,{...o,convert:!o.raw}))},async song(p,f){log(await P.song(p,f,o))},async music(p,f){log(await P.music(p,f,o))},async letters(p,f){log(await P.letters(p,f,o))},async morph(p,...n){log(await P.morph(p,n,o))},async versions(p,n){log(P.versions(p,n))},async restore(p,n,v){log(await P.restore(p,n,v))},
   async live(p){const{open}=await import('./live/server.js'),{cloud}=await import('./engine/cloud.js').catch(()=>({})),base=p?P.dir(p):process.cwd(),L=await open({base,port:+o.port||0,look:o.background?{background:o.background}:{},cloud:cloud&&((s,n)=>cloud(s,n,{base}))});console.log(`Open this address in Chrome:\n${L.url}\n\nThen write here: plain words are spoken, {"text":"BOOM"} or {"world":"galaxy"} is drawn. ctrl+c ends.`);const{createInterface}=await import('node:readline');(async()=>{for(;;){const m=await L.listen(100);if(m)console.log('› '+m.text)}})();for await(const l of createInterface({input:process.stdin})){try{const t=l.trim();if(!t)continue;if(t[0]==='{'){const j=JSON.parse(t);console.log(JSON.stringify(j.say?await L.say({...j,text:j.say}):j.lines?await L.rhyme(j):L.draw(j)))}else console.log(JSON.stringify(await L.say({text:t})))}catch(e){console.log('✗ '+e.message)}}await new Promise(()=>{})},
   async render(p,n){
-    let l=-1;log(await P.output(p,n,{as:P.kind(P.read(p,n))!=='scene'?'film':'image',...P.renderOptions(o),onProgress:v=>{const k=Math.floor(v*20);if(k!==l){l=k;process.stderr.write(`\r${Math.round(v*100)}% `)}}}))}}
+    let l=-1;return await P.output(p,n,{as:P.kind(P.read(p,n))!=='scene'?'film':'image',...P.renderOptions(o),onProgress:v=>{const k=Math.floor(v*20);if(k!==l){l=k;process.stderr.write(`\r${Math.round(v*100)}% `)}}})}}
 try{if(process.argv[2]==='--job')await P.runJob(process.argv[3]);else if(Object.hasOwn(studioTools,cmd)){
  if(a.length!==2)throw Error('node visions.js '+cmd+' <project> <file.json>')
  log(await runStudio(P,cmd,a[0],JSON.parse(fs.readFileSync(a[1],'utf8'))))
 }else if(cmd==='studio')await (await import('./engine/regia.js')).launch(P,o)
-else if(['render','blender'].includes(cmd))await withHeavyJob(cmd,()=>C[cmd](...a))
+else if(cmd==='render')log(await P.foreground(a[0],a[1],P.renderOptions(o),()=>withHeavyJob(cmd,()=>C.render(...a))))
+else if(cmd==='blender')await withHeavyJob(cmd,()=>C[cmd](...a))
 else if(Object.hasOwn(C,cmd))await C[cmd](...a);else log(`Roccia Visions
   solid request.json      solids, photos, motion and RVP (guide solids)
   toolkit request.json    local planning and checks (guide toolkit)

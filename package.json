@@ -1,6 +1,6 @@
 {
  "name": "roccia-visions",
- "version": "1.0.0",
+ "version": "1.1.0",
  "private": true,
  "type": "module",
  "license": "Apache-2.0",
@@ -29,6 +29,7 @@
   "test:shape": "node tests/run.js shape",
   "test:particles": "node tests/run.js particles",
   "test:pennino": "node tests/run.js pennino",
+  "test:studio11": "node tests/run.js studio11",
   "test:studio": "node tests/run.js studio",
   "test:face": "node tests/run.js face",
   "test:regia": "node tests/run.js regia",

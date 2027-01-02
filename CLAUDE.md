@@ -1,5 +1,9 @@
 # Roccia Vision
 
+For complex 3D, mechanical or hybrid visuals, start with `vision_studio` op `plan` and [Studio 1.1](guides/studio11.md). Study the references by time, identify repeated components, contacts, materials and camera. Keep observations and assumptions distinct. Reuse local revisions. Choose solid_studio for transmission, particles and particle_video for large point-cloud shots, vision_studio for opaque parts with light strands and common depth. Preview key poses, save, preflight the pinned revision and verify the actual output. Studio 1.1 films are silent.
+
+For edits and effects on existing footage, use the same plan with input.source video or photo. Preserve the source and verify audio handling. For Studio scenes use [compare](guides/studio11-comparisons.md) before export, check memory pressure and preflight the pinned revision. Design effects to fit the brief. Save reusable numeric components as [project recipes](guides/studio11-recipes.md). Copy only explicitly selected parameters and keep private media in its original project.
+
 @AGENTS.md
 
 When the chat starts in the shared Roccia MCP workspace, also follow the workspace instructions.
