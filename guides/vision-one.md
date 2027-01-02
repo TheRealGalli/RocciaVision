@@ -1,16 +1,16 @@
-# Vision 1.0 · dal progetto al film
+# Vision 1.0 · from project to film
 
-Lavora con un solo server locale, `node mcp/server.js`. [vision_toolkit](toolkit.md) è uno strumento dello stesso server. Chiamalo senza argomenti per scoprire le nove aree. Pianifica e calcola, mentre [solid_studio](solids.md) salva e produce. Nel profilo compatto usa `vision_run` con `tool` e `args`.
+Work with a single local server, `node mcp/server.js`. [vision_toolkit](toolkit.md) is a tool of that same server. Call it without arguments to see its nine areas. It plans and calculates, while [solid_studio](solids.md) saves and produces. In the compact profile use `vision_run` with `tool` and `args`.
 
-## Prima prova
+## First try
 
-Chiedi «Crea un progetto di prova, mostrami l’orbita e controlla la camera. Salva la scena. Prepara la foto e il film senza avviare il film». Usa `project` con un nome libero, qui `studio01`. Poi esegui le seguenti chiamate a `solid_studio` una alla volta.
+Ask “Create a test project, show me the orbit scene and check the camera. Save the scene. Prepare the photo and the film without starting the film”. Use `project` with a free name, here `studio01`. Then send these calls to `solid_studio` one at a time.
 
 ```json
 {"op":"save","project":"studio01","name":"orbita","example":"orbit"}
 ```
 
-Per le chiamate successive usa il numero restituito da save.
+For the next calls use the number returned by save.
 
 ```json
 {"op":"preview","project":"studio01","name":"orbita","revision":1,"seconds":0.5}
@@ -20,18 +20,18 @@ Per le chiamate successive usa il numero restituito da save.
 {"op":"preflight","project":"studio01","name":"orbita","revision":1,"seconds":0.5,"cacheMiB":64}
 ```
 
-Controlla [fotocamera, avvisi e costi](solids-preflight.md). Per una revisione salvata, `next` contiene le richieste complete per le uscite senza blocchi. Scegli `next.photo` per la foto o `next.film` per il film. La cache proposta tiene conto dello spazio libero. La memoria è stimata e il driver GPU si verifica al render. Controlla prima un dettaglio 1:1. Usa `job` con l’ID restituito da un’esportazione MCP. Evita esportazioni pesanti simultanee.
+Check [camera, warnings and costs](solids-preflight.md). For a saved revision, `next` holds the complete requests for every output that has no blockers. Choose `next.photo` for the photo or `next.film` for the film. The suggested cache takes free disk space into account. Memory is an estimate and the GPU driver is only tested when you render. Check a 1:1 detail first. Use `job` with the ID returned by an MCP export. Avoid heavy exports at the same time.
 
-## Riprendere un lavoro
+## Pick up earlier work
 
 ```json
 {"op":"inventory","project":"studio01"}
 ```
 
-[L’inventario](solids-inventory.md) legge le revisioni dei solidi e le ricevute. Controlla reperibilità e impronte registrate. Per confermare la qualità apri anche l’uscita. Con `edit.revision` e `edit.set` modifica solo i campi necessari e salva una nuova revisione. Per rifare un’uscita usa la richiesta replay verificata. Per riusare i parametri in un altro progetto crea un [template](solids-extensions.md) e usa la [libreria locale](solids-library.md). Mantieni separati materiali privati e pacchetti. Per passare tra due distribuzioni vedi [aggiornamento e ripristino](solids-update.md).
+[The inventory](solids-inventory.md) reads the saved solids revisions and their receipts. It checks that files can be found and match their recorded fingerprints. To confirm quality, open the output as well. With `edit.revision` and `edit.set` change only the fields you need and save a new revision. To make an output again use the verified replay request. To reuse parameters in another project create a [template](solids-extensions.md) and use the [local library](solids-library.md). Keep private material and packages apart. To move between two distributions see [update and rollback](solids-update.md).
 
-## Scegliere il percorso
+## Choose a path
 
-- **Gioielli e prodotto**. Per volumi chiusi e separati usa materiali con transmission fra 0 e 1, metalness 0, ior fra 1 e 3 e absorption RGB non negativa. Prova prima un ritaglio. Il vetro liscio usa CPU, rifrazione, riflessione e assorbimento. I raggi hanno limiti di profondità e di numero. Evita intersezioni fra vetri. Mancano dispersione, caustiche e illuminazione globale completa.
-- **Particelle**. Per aggiungere pochi dettagli tridimensionali a una superficie usa [layer](solids-particle-layer.md) su una nuova sorgente. I punti diventano sfere, entro 512 solidi totali. Per nuvole dense esporta il modello RVP, consulta particle_catalog e usa [particle_video](particles.md).
-- **Sincronizzazione**. Per guidare il movimento usa [build.sync](solids-build.md) e una mappa verificata. Il film di solidi viene prodotto muto. Per aggiungere una traccia già disponibile nel progetto usa [soundtrack](solids-soundtrack.md) con FFmpeg e ffprobe compatibili. Il nuovo MP4 conserva il flusso video. Verifica durata e sincronismo. Conserva gli originali.
+- **Jewellery and products**. For closed, separate volumes use materials with transmission between 0 and 1, metalness 0, ior between 1 and 3 and non-negative RGB absorption. Try a crop first. Smooth glass runs on the CPU, with refraction, reflection and absorption. Rays have limits on depth and number. Avoid glass objects that intersect. Dispersion, caustics and full global illumination are missing.
+- **Particles**. To add a few three-dimensional details to a surface use a [layer](solids-particle-layer.md) on a new source. The points become spheres, within 512 solids in total. For dense clouds export the RVP model, read particle_catalog and use [particle_video](particles.md).
+- **Sync**. To drive the motion use [build.sync](solids-build.md) and a verified map. The solids film is produced silent. To add a track already in the project use [soundtrack](solids-soundtrack.md) with compatible FFmpeg and ffprobe. The new MP4 keeps the video stream as it is. Check length and sync. Keep the originals.

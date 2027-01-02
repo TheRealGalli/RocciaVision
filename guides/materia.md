@@ -1,10 +1,10 @@
-# Materia · punti, elasticità e volume
+# Matter · points, elasticity and volume
 
-## Un campo per molti punti
+## One field for many points
 
-Ogni riga RVP conserva un punto della forma di riposo. Il campo risolve spostamenti di nodi a 120 passi al secondo. La GPU interpola sui punti la deformazione del reticolo in 3D e trasforma le normali con il cofattore del gradiente locale. Le particelle non si scambiano identità. Per le interazioni fra segmenti usa le [fibre del rig](motion-rig.md).
+Each RVP row stores one point of the rest shape. The field solves node displacements at 120 steps per second. The GPU interpolates the 3D lattice deformation onto the points and transforms the normals with the cofactor of the local gradient. Particles never swap identity. For interactions between segments use the [rig fibres](motion-rig.md).
 
-Usa `particle_catalog` con `kind:"effect"`. L’effetto `elastic` propaga l’impulso di cassa verso l’esterno. Con `vortex` prevale la torsione. I valori dentro `set.elastic` personalizzano il preset. Per una prova controllata specifica l’effetto e scegli `direction:"manual"`.
+Use `particle_catalog` with `kind:"effect"`. The `elastic` effect spreads the kick impulse outwards. With `vortex` the twist dominates. Values inside `set.elastic` customise the preset. For a controlled test name the effect and choose `direction:"manual"`.
 
 ```json
 {
@@ -25,30 +25,30 @@ Usa `particle_catalog` con `kind:"effect"`. L’effetto `elastic` propaga l’im
 }
 ```
 
-Questo ingresso per `vision_preview` presuppone che la corona sia nel progetto. La mappa dei due colpi serve a controllare la risposta in silenzio. Per il brano usa la sua mappa versionata e il mix. Il comando [visual_score](visual-score.md) può usare uno `shot` così preparato.
+This input for `vision_preview` assumes that the crown is in the project. The map with two hits is there to check the response in silence. For a real song use its versioned map and the mix. The [visual_score](visual-score.md) command can take a `shot` prepared this way.
 
-| Campo | Uso |
+| Field | Use |
 |---|---|
-| `grid`, `span`, `center` | Lato da 4 a 15 nodi, estensione da 100 a 3600 unità e centro XYZ. Valori iniziali 9, 1050 e [0,0,0]. Un modello normalizzato ha il lato maggiore di 900 unità. |
-| `origin`, `radius` | Punto d’urto e raggio gaussiano. Il raggio predefinito vale 0,27 volte il lato. |
-| `mass`, `speed`, `frequency`, `damping` | Massa relativa per nodo, propagazione in unità al secondo, ritorno alla posa in Hz e attenuazione in secondi inversi. Valori iniziali 1, fino a 680, 1,4 e 3. |
-| `pressure`, `twist`, `push` | Impulso radiale, torsione intorno a Z e vettore XYZ. Valori da −4000 a 4000, divisi per la massa. Con massa unitaria sono incrementi di velocità in unità al secondo. |
-| `gravity`, `pin` | Accelerazione XYZ e vincolo di bordo fra `none`, `rim`, `left`, `right`, `top`, `bottom`, `front`, `back`. |
-| `volume` | Da 0 a 1. Due passate sui vincoli di divergenza della velocità riducono la compressione locale. L’effetto `vortex` usa 0,96. |
-| `hit`, `impulses` | Traccia di eventi, inizialmente `kick`, più un massimo di 512 coppie [secondi, ampiezza] con ampiezza fra −4 e 4. Per gli impulsi manuali senza cassa indica una traccia assente. |
-| `clock` | `shot` riavvia la simulazione all’inizio della scena. `film` parte dall’inizio del video. A parità di parametri la risposta continua tra inquadrature. Le tracce musicali tengono già conto di `music.start`. |
+| `grid`, `span`, `center` | Side from 4 to 15 nodes, extent from 100 to 3600 units and XYZ centre. Starting values 9, 1050 and [0,0,0]. A normalised model has a longest side of 900 units. |
+| `origin`, `radius` | Point of impact and Gaussian radius. The default radius is 0.27 times the side. |
+| `mass`, `speed`, `frequency`, `damping` | Relative mass per node, propagation in units per second, return to the pose in Hz and damping in inverse seconds. Starting values 1, up to 680, 1.4 and 3. |
+| `pressure`, `twist`, `push` | Radial impulse, twist around Z and XYZ vector. Values from −4000 to 4000, divided by the mass. With unit mass they are velocity increments in units per second. |
+| `gravity`, `pin` | XYZ acceleration and edge constraint, one of `none`, `rim`, `left`, `right`, `top`, `bottom`, `front`, `back`. |
+| `volume` | From 0 to 1. Two passes on the velocity divergence constraints reduce local compression. The `vortex` effect uses 0.96. |
+| `hit`, `impulses` | Event track, `kick` at first, plus up to 512 pairs [seconds, amplitude] with amplitude between −4 and 4. For manual impulses without the kick, name a track that does not exist. |
+| `clock` | `shot` restarts the simulation at the beginning of the scene. `film` starts from the beginning of the video. With equal parameters the response continues across shots. The music tracks already account for `music.start`. |
 
-La forza fra vicini dipende dalla differenza fra gli spostamenti e dal quadrato del rapporto fra velocità e passo spaziale. L’integratore rifiuta combinazioni instabili. Riduci `speed` oppure aumenta `span` se il reticolo è troppo fitto. Il campo si estende oltre i bordi replicando lo spostamento dei nodi estremi. Per un contatto esatto limita gli effetti alle parti libere con `set.firstPart` e `set.lastPart`. La deformazione segue la posa dei giunti e può spostare un’ancora se includi la parte vincolata.
+The force between neighbours depends on the difference between their displacements and on the square of the ratio between speed and grid step. The integrator rejects unstable combinations. Lower `speed` or raise `span` if the lattice is too dense. The field extends past its edges by repeating the displacement of the outermost nodes. For exact contact limit the effects to the free parts with `set.firstPart` and `set.lastPart`. The deformation follows the pose of the joints and can move an anchor if you include the constrained part.
 
-Il modello è elastico lineare. La correzione di volume è approssimata e non simula acqua a superficie libera, urti fra tutti i punti o autointersezioni. Usa la timeline offline. I salti a un tempo lontano possono richiedere di ricalcolare i passi mancanti. Il motore conserva al massimo 12 istantanee per campo e 6 campi recenti.
+The model is linear elastic. Volume correction is approximate and does not simulate free-surface water, collisions between all the points or self-intersection. Use the offline timeline. A jump to a distant time may need to recompute the missing steps. The engine keeps at most 12 snapshots per field and 6 recent fields.
 
-`fieldBytes` è lo spazio riservato sulla GPU per gli spostamenti ai due estremi dell’otturatore. Un solo strato 9³ in una presa usa 23.360 byte. Il rapporto `elastic` mostra il massimo spostamento dei nodi e, al centro di ogni cella, il minimo e massimo determinante locale e l’errore medio assoluto rispetto al volume di riposo. Se `minJacobian` arriva a zero o diventa negativo riduci l’impulso e controlla la sagoma. Anche con valori positivi occorre controllare le immagini fra i campioni.
+`fieldBytes` is the space reserved on the GPU for the displacements at the two ends of the shutter. A single 9³ layer in one shot uses 23,360 bytes. The `elastic` report shows the largest node displacement and, at the centre of each cell, the minimum and maximum local determinant and the mean absolute error against the rest volume. If `minJacobian` reaches zero or turns negative, reduce the impulse and check the silhouette. Even with positive values, look at the images between samples.
 
-## Quando la voce tiene una nota
+## When the voice holds a note
 
-Con `effect:"breath"` la curva vocale produce una spinta continua. Quando il livello scende il corpo prosegue per inerzia e torna verso la forma di riposo. Il preset richiede la curva `music.timing.signals.voice` con `fps` e `values`. In assenza della curva la regia avvisa il modello. Il solo file audio non fornisce questo controllo.
+With `effect:"breath"` the vocal curve produces a continuous push. When the level drops the body carries on by inertia and returns to its rest shape. The preset needs the curve `music.timing.signals.voice` with `fps` and `values`. If the curve is missing, the director warns the model. An audio file alone does not provide this control.
 
-Per usare una curva diversa o sovrapporre impulsi, scegli `effect:"elastic"` o `effect:"vortex"`. In questo esempio la voce alimenta la deformazione, con una torsione più netta sugli attacchi del rullante.
+To use a different curve or stack impulses, choose `effect:"elastic"` or `effect:"vortex"`. In this example the voice feeds the deformation, with a sharper twist on the snare hits.
 
 ```json
 {
@@ -62,22 +62,22 @@ Per usare una curva diversa o sovrapporre impulsi, scegli `effect:"elastic"` o `
 }
 ```
 
-- `drive.signal` seleziona una curva esistente, per esempio `voice`, `bass` o `energy`. Il motore limita i livelli a 0–1 e integra la curva lineare a tratti su ogni passo di simulazione. Dopo la durata dei campioni la spinta si annulla.
-- `drive.gain` va da −20 a 20 e vale 4 se omesso. Indica quanti impulsi unitari al secondo corrispondono al livello massimo. Un valore negativo inverte il gesto.
-- Con `drive` viene esclusa la cassa automatica. Aggiungi `hit:"kick"` per sommarla esplicitamente. Senza `drive` resta attivo il comportamento precedente. Gli impulsi manuali continuano a sommarsi.
-- La lettura tiene conto di `music.start`. `clock:"shot"` riparte dalla posa di riposo al tempo corrente del brano. `clock:"film"` considera la storia del campo dall’inizio del video.
-- `timeline[].drives` indica il picco del segnale e le soglie al 5% intorno a quel picco, in secondi del video. Senza `times`, `vision_preview` cerca anche il gesto dopo il picco e il rilascio. Il momento di massima deformazione dipende da massa e smorzamento.
+- `drive.signal` picks an existing curve, for example `voice`, `bass` or `energy`. The engine clamps levels to 0–1 and integrates the piecewise linear curve over each simulation step. After the last sample the push drops to zero.
+- `drive.gain` goes from −20 to 20 and is 4 if omitted. It says how many unit impulses per second match the highest level. A negative value reverses the gesture.
+- With `drive` the automatic kick is left out. Add `hit:"kick"` to bring it in explicitly. Without `drive` the earlier behaviour stays. Manual impulses still add up.
+- Reading takes `music.start` into account. `clock:"shot"` restarts from the rest pose at the current time of the song. `clock:"film"` considers the history of the field from the beginning of the video.
+- `timeline[].drives` gives the peak of the signal and the 5% thresholds around it, in seconds of the video. Without `times`, `vision_preview` also looks for the gesture after the peak and for the release. The moment of greatest deformation depends on mass and damping.
 
-## Archivio leggero
+## Light storage
 
-| `storage` | Contenuto | Quando usarlo |
+| `storage` | Contents | When to use it |
 |---|---|---|
-| `raw` | RVP1 con 48 byte per punto e 48 byte di intestazione | Lettori storici |
-| `exact` | RVP2 compresso senza perdita sui valori float32 | Master, rig, appoggi, pose abbinate |
-| `compact` | RVP2 con 18 byte per punto prima della compressione | Scenografie e grandi volumi quando è accettabile arrotondare |
+| `raw` | RVP1 with 48 bytes per point and a 48-byte header | Older readers |
+| `exact` | RVP2, compressed without loss on float32 values | Masters, rigs, supports, paired poses |
+| `compact` | RVP2 with 18 bytes per point before compression | Sets and large volumes, when rounding is acceptable |
 
-In RVP2 ogni blocco ha fino a 4096 punti. Posizioni e normali della versione compatta usano una griglia fissa e una proiezione ottaedrica. L’errore massimo di posizione è 0,024 unità per punto. Colori, luce e metallicità passano a 8 bit. Gli ID di parte restano interi a 24 bit. L’ordine delle righe è stabile. Il controllo d’integrità copre anche il resto del file quando si legge un prefisso. La compressione riduce i byte su disco. La GPU usa ancora 48 byte per punto decodificato più i dati di scena.
+In RVP2 each block holds up to 4096 points. Positions and normals of the compact version use a fixed grid and an octahedral projection. The largest position error is 0.024 units per point. Colours, light and metalness go to 8 bits. Part IDs stay 24-bit integers. Row order is stable. The integrity check covers the rest of the file too when you read a prefix. Compression reduces the bytes on disk. The GPU still uses 48 bytes per decoded point plus the scene data.
 
-- Usa `particle_pack` con `project` e `file` per confrontare i tre pesi senza scrivere. Con `name` genera una nuova copia in `assets`. Il valore iniziale è `exact`. Ricomprimere un file arrotondato conserva i valori già arrotondati.
-- Per pose abbinate conserva lo stesso `count` su tutte le pose. Il prefisso mantiene l’identità dei punti e può omettere parti rare. Sul server normale `vision_lod` può ridistribuire i campioni preservando almeno un punto per parte ma cambia gli indici.
-- Puoi scegliere `storage` anche con `asset`, `particles`, `scene_set` e nelle ricette di costruzione di `studio_take`. Per `motion_rig` scegli `exact` o `raw`. Conserva sempre l’originale.
+- Use `particle_pack` with `project` and `file` to compare the three sizes without writing. With `name` it creates a new copy in `assets`. The starting value is `exact`. Recompressing a rounded file keeps the values already rounded.
+- For paired poses keep the same `count` in all of them. The prefix preserves the identity of the points and can leave out rare parts. On the standard server `vision_lod` can redistribute the samples and keep at least one point per part, but it changes the indices.
+- You can also choose `storage` with `asset`, `particles`, `scene_set` and in the build recipes of `studio_take`. For `motion_rig` choose `exact` or `raw`. Always keep the original.

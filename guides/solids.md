@@ -1,10 +1,10 @@
-# Solidi locali · una scena, tre uscite
+# Local solids · one scene, three outputs
 
-Per fotografie di prodotto e inquadrature di oggetti costruiti da codice, usa `solid_studio`. Nel profilo compatto chiama `vision_run` con `tool` uguale a `solid_studio` e la richiesta in `args`. Le versioni sono JSON locali. Per modelli e videoclip in particelle scegli `model`, controlla i gruppi con `particle_catalog` e componi con `particle_video`. Il percorso superfici produce una foto o un film muto. La musica rimane nel progetto Audio.
+For product photos and shots of objects built from code, use `solid_studio`. In the compact profile call `vision_run` with `tool` set to `solid_studio` and the request in `args`. Versions are local JSON files. For particle models and music videos choose `model`, check the groups with `particle_catalog` and compose with `particle_video`. The surface path produces a photo or a silent film. The music stays in the Audio project.
 
-## Prova in un progetto nuovo
+## Try it in a new project
 
-Chiama `project` con `{"name":"officina"}`. Invia separatamente questi argomenti a `solid_studio`. Con la CLI salva ogni oggetto come file e usa `node visions.js solid richiesta.json`. La CLI attende l’esportazione. Il server restituisce un ID per ogni uscita. Attendi il completamento con `job` e `{"id":"ID_RICEVUTO","wait":20}` prima di avviare la successiva.
+Call `project` with `{"name":"officina"}`. Send these arguments to `solid_studio` one at a time. With the CLI save each object as a file and use `node visions.js solid request.json`. The CLI waits for the export. The server returns an ID for each output. Wait for it to finish with `job` and `{"id":"RECEIVED_ID","wait":20}` before you start the next one.
 
 ```json
 {"op":"preview","example":"orbit","seconds":0.5}
@@ -26,76 +26,76 @@ Chiama `project` con `{"name":"officina"}`. Invia separatamente questi argomenti
 {"op":"film","project":"officina","name":"orbita","revision":1,"temporal":2,"shutter":0.5}
 ```
 
-Usa il numero effettivo restituito da save. La scena dimostrativa ha 72 solidi e un movimento cinematico di 2 secondi. Il movimento è definito con chiavi. Per misure dinamiche usa gli strumenti fisici dedicati.
+Use the actual number returned by save. The demo scene has 72 solids and a 2-second kinematic motion. The motion is defined with keyframes. For dynamic measurements use the dedicated physics tools.
 
-## Titoli nell’archivio
+## Titles in the archive
 
-Puoi dare un titolo breve a ogni uscita di `model`, `photo` e `film` aggiungendo `"label":{"title":"Orbita · Luce radente","description":"Seconda prova con il bordo illuminato"}` alla richiesta. L'etichetta segue il percorso effettivo dopo la pubblicazione locale del file. Una nuova revisione riceve un percorso distinto. Se il titolo non si può registrare, il file rimane disponibile e `warnings` lo segnala.
+You can give a short title to each output of `model`, `photo` and `film` by adding `"label":{"title":"Orbit · Grazing light","description":"Second test with the edge lit"}` to the request. The label follows the actual path once the file is published locally. A new revision gets its own path. If the title cannot be recorded, the file is still available and `warnings` reports it.
 
-Per aggiornare un titolo o una descrizione in un secondo momento usa `op: "label"` con il percorso esatto restituito dal motore o già presente nell'archivio del progetto. Anche i film consegnati in `film/` e i banner in `film/banner/` possono ricevere titoli. L'esempio presuppone che il modello indicato esista.
+To update a title or description later use `op: "label"` with the exact path returned by the engine or already in the project archive. Films delivered in `film/` and banners in `film/banner/` can have titles too. The example assumes that the model exists.
 
 ```json
-{"op":"label","project":"officina","file":"assets/orbita-v000001.rvp","label":{"title":"Orbita · Modello completo"}}
+{"op":"label","project":"officina","file":"assets/orbita-v000001.rvp","label":{"title":"Orbit · Complete model"}}
 ```
 
-Le modifiche riguardano solo `studio-archive.json`. Restano intatti il nome del progetto, gli altri titoli, i campi omessi e i media. Usa testo semplice, massimo 120 caratteri per titolo e 320 per descrizione. Il limite complessivo è di 512 voci e 128 KiB. Se il file è incompleto, sconosciuto o in uso, rileggilo prima di riprovare. I file delle anteprime live sono gestiti da Vision.
+Changes only touch `studio-archive.json`. The project name, the other titles, the omitted fields and the media stay as they are. Use plain text, at most 120 characters for the title and 320 for the description. The overall limit is 512 entries and 128 KiB. If the file is incomplete, unknown or in use, read it again before retrying. Vision manages the live preview files.
 
-## Costruisci e modifica
+## Build and edit
 
-Per `validate`, `inspect`, `preview`, `detail` e `save` scegli una sorgente.
+For `validate`, `inspect`, `preview`, `detail` and `save` choose one source.
 
-- `example` uguale a `orbit`, una [scena](solids-schema.md) in `scene` o un progetto composto con `build`.
-- `extension` con eventuali `params` per un [modello parametrico locale](solids-extensions.md). Con `template` scegli quali parametri variare in futuro. Per il catalogo usa `extensions` con `compact:true`, per i parametri aggiungi il solo ID in `extension` e ometti `compact`.
-- `edit` per modificare una revisione per ID. Usa `list` con `project` per i nomi delle scene e aggiungi `name` per le revisioni. Con `read` e `revision` recuperi la `scene` completa per aggiungere o togliere oggetti. Conserva gli ID e verifica l’anteprima prima di salvare.
+- `example` set to `orbit`, a [scene](solids-schema.md) in `scene` or a composed project with `build`.
+- `extension` with optional `params` for a [local parametric model](solids-extensions.md). With `template` choose which parameters can vary later. For the catalogue use `extensions` with `compact:true`. For the parameters add just the ID in `extension` and omit `compact`.
+- `edit` to change a revision by ID. Use `list` with `project` for the scene names and add `name` for the revisions. With `read` and `revision` you get the complete `scene`, so you can add or remove objects. Keep the IDs and check the preview before saving.
 
 ```json
 {"op":"preview","build":{"base":{"objects":[{"id":"pin","shape":"cylinder","size":[0.8,1.3,0.8]}]},"lighting":{"bounds":{"min":[-0.4,-0.65,-0.4],"max":[0.4,0.65,0.4]},"camera":{"eye":[3,2,5],"target":[0,0,0],"up":[0,1,0],"fov":38},"material":"metal","color":"#d6aa67","contrast":4}}}
 ```
 
-Dentro build passa gli input delle aree. `base` contiene le proprietà della scena. Puoi sostituire gli oggetti con `assembly` (assiemi convertiti in metri con idMap) oppure `recipes` (op expand). `lighting` sostituisce le luci calcolandole dai propri bounds e dalla camera di riferimento. `camera` e `sync` convertono i campioni in tracce. L’asse verticale della camera è fisso. Un segnale generico reaction richiede una destinazione concreta. Le chiavi esistenti in conflitto vengono segnalate. Leggi [assiemi](solids-assembly.md), [tempo](solids-timing.md) e [movimento](solids-motion.md).
+Inside build pass the inputs of each area. `base` holds the properties of the scene. You can replace the objects with `assembly` (assemblies converted to metres with idMap) or `recipes` (op expand). `lighting` replaces the lights and computes them from its own bounds and reference camera. `camera` and `sync` turn samples into tracks. The vertical axis of the camera is fixed. A generic reaction signal needs a concrete target. Conflicts with existing keyframes are reported. Read [assemblies](solids-assembly.md), [timing](solids-timing.md) and [motion](solids-motion.md).
 
-## Correggi un dettaglio della scena
+## Fix one detail of the scene
 
-Dopo aver salvato Orbit, cambia i campioni. Ripeti la richiesta con `op` uguale a `detail` per vedere un ritaglio 1:1, poi con `save` per tenere la modifica.
+After saving Orbit, change the samples. Repeat the request with `op` set to `detail` to see a 1:1 crop, then with `save` to keep the change.
 
 ```json
 {"op":"validate","project":"officina","name":"orbita","edit":{"revision":1,"set":{"samples":8}}}
 ```
 
-La base obbligatoria è `edit.revision`. Anche se un’altra chat salva nel frattempo, la modifica parte da quella versione. `save` restituisce `basedOn` e la nuova `revision`. Se `unchanged` è vero restituisce la revisione di partenza senza duplicarla. Per esportare specifica il numero restituito come `revision` al posto di `edit`.
+The required base is `edit.revision`. Even if another chat saves in the meantime, the edit starts from that version. `save` returns `basedOn` and the new `revision`. If `unchanged` is true it returns the starting revision without duplicating it. To export, pass the returned number as `revision` in place of `edit`.
 
-- In `set` usa percorsi di campi statici come `materials.gold.color`, `lights.0.power`, `camera.eye.y` e `objects.ID.center`. Puoi anche impostare `samples`, `seed`, `size`, `fps` e `duration`.
-- In `edit.tracks` invia tutte le chiavi per ciascun `path` modificato. Se ometti `ease`, resta la curva precedente. Le [tracce nuove](solids-motion.md) partono da `linear`. Per bloccare un valore animato usa insieme `removeTracks` e `set`, per esempio `{"revision":3,"removeTracks":["exposure"],"set":{"exposure":0.4}}` se esiste quella traccia. Massimo 64 voci per gruppo.
-- Con `validate`, `impact` stima cosa rigenerare a parità di impostazioni di esportazione. Scegli `seconds` nella nuova durata. Nella coda aggiunta, `newTime` indica che manca una posa precedente a quel tempo e si consiglia di rigenerare foto e modello. Per foto e film imposta `temporal` e `shutter`. Gli intervalli di `regenerate` partono da zero ed escludono l’estremo destro. `[6,7]` indica il solo settimo fotogramma. Dopo 32 intervalli controlla `truncated`. La stima serve a decidere cosa esportare. La cache di ripresa rimane separata per revisione.
+- In `set` use paths of static fields such as `materials.gold.color`, `lights.0.power`, `camera.eye.y` and `objects.ID.center`. You can also set `samples`, `seed`, `size`, `fps` and `duration`.
+- In `edit.tracks` send all the keyframes for each `path` you change. If you omit `ease`, the earlier curve stays. [New tracks](solids-motion.md) start from `linear`. To freeze an animated value use `removeTracks` and `set` together, for example `{"revision":3,"removeTracks":["exposure"],"set":{"exposure":0.4}}` if that track exists. At most 64 entries per group.
+- With `validate`, `impact` estimates what to make again with the same export settings. Choose `seconds` within the new length. In an added tail, `newTime` means there is no earlier pose at that time, so making the photo and model again is advised. For photos and films set `temporal` and `shutter`. The `regenerate` ranges start at zero and exclude their right end. `[6,7]` means only the seventh frame. After 32 ranges check `truncated`. The estimate helps you decide what to export. The resume cache stays separate for each revision.
 
-## Modifiche nel profilo compatto
+## Edits in the compact profile
 
-Usa `vision_run` con `tool` uguale a `solid_studio` e la richiesta in `args`. Per provare un altro valore nella stessa sessione usa `base` con la `ref` ricevuta ed `edits` con `[{"path":"/edit/set/samples","value":24}]`. Questa scorciatoia varia gli argomenti temporanei. Solo `op` uguale a `save` registra la revisione.
+Use `vision_run` with `tool` set to `solid_studio` and the request in `args`. To try another value in the same session use `base` with the `ref` you received and `edits` with `[{"path":"/edit/set/samples","value":24}]`. This shortcut varies the temporary arguments. Only `op` set to `save` records the revision.
 
-## Controlla prima di spendere tempo
+## Check before you spend time
 
-`validate` riepiloga dimensioni, durata in fotogrammi e compatibilità del formato. Passa gli stessi `temporal` e `shutter` previsti per il film per trovare anche gli errori della camera tra i fotogrammi. Il controllo si ripete automaticamente prima del render del film. `inspect` campiona da 1 a 32 pose per i [margini e le possibili interferenze](solids-contacts.md). L’anteprima è limitata a 384 px, 2 campioni spaziali e 2 temporali. Il server restituisce una JPEG, la CLI un PNG in data URL. Per una fotografia alza samples nella scena e salva una nuova versione. Le [regolazioni foto](solids-photo.md) lavorano dopo la mappatura tonale. Le cinque primitive hanno superfici opache, ombre morbide e un rimbalzo speculare. Mancano rifrazione e luce diffusa indiretta.
+`validate` sums up size, length in frames and format compatibility. Pass the same `temporal` and `shutter` you plan for the film, so it also finds camera errors between frames. The check runs again on its own before a film render. `inspect` samples 1 to 32 poses for [margins and possible interference](solids-contacts.md). The preview is limited to 384 px, 2 spatial samples and 2 temporal ones. The server returns a JPEG, the CLI a PNG as a data URL. For a photo raise samples in the scene and save a new version. The [photo adjustments](solids-photo.md) work after tone mapping. The five primitives have soft shadows and one specular bounce. Materials are opaque unless you set `transmission`, which gives [smooth glass with refraction on the CPU](solids-shade.md). Indirect diffuse light is missing.
 
-`backend` può essere auto, cpu o gpu. Auto prova [WebGPU](solids-gpu.md), ripiega su [CPU](solids-cpu.md) all’avvio e indica il motivo. Una volta avviato il film il dispositivo resta fisso. Per foto e modello scegli seconds nella durata. Per foto e film usa temporal da 1 a 8 e shutter da 0 a 1. I campioni temporali sono mediati in luce lineare dopo la mappatura tonale. Per un video scegli dimensioni pari e FFmpeg disponibile. Il costo cresce con pixel × samples × temporal × fotogrammi.
+`backend` can be auto, cpu or gpu. Auto tries [WebGPU](solids-gpu.md), falls back to the [CPU](solids-cpu.md) at start-up and gives the reason. Once a film has started the device stays the same. For photos and models choose seconds within the length. For photos and films use temporal from 1 to 8 and shutter from 0 to 1. Temporal samples are averaged in linear light after tone mapping. For a video choose even dimensions and have FFmpeg available. Cost grows with pixels × samples × temporal × frames.
 
-## Quando il video segue un brano
+## When the video follows a song
 
-Usa [build con la mappa AV](solids-build.md). Con `build.sync.local` uguale a `true` e la risposta di `av_score.verify` puoi usare una revisione del progetto senza ricopiarne i dati in chat. Senza `base.duration` la durata segue l'estratto verificato. Il film resta muto. Controlla `warnings` nelle risposte di `validate`, `inspect`, `preview`, `detail` e `save`. Una coda voluta può mantenere l'ultima posa. Se il movimento dovrebbe continuare, ricontrolla la pagina di campionamento e la durata prima di chiedere il render.
+Use [build with the AV map](solids-build.md). With `build.sync.local` set to `true` and the answer of `av_score.verify` you can use a revision of the project without copying its data into the chat. Without `base.duration` the length follows the verified excerpt. The film stays silent. Check `warnings` in the answers of `validate`, `inspect`, `preview`, `detail` and `save`. An intended tail can hold the last pose. If the motion should continue, check the sampling page and the length again before you ask for the render.
 
-## Riprendi e verifica
+## Resume and verify
 
-`job` con stop true interrompe il processo. Rilancia la stessa revisione con le stesse impostazioni per riusare i [fotogrammi integri](solids-checkpoints.md) entro cacheMiB (256 di default per progetto, 0 disattiva). Il lavoro completato elimina la propria cache. Lo stato locale del film passa dall’anteprima al file pronto. La [verifica di continuità](solids-review.md) analizza piccole griglie prima della compressione. Per capire dove cambiano le luci, cerca `review.regions.peaks` nel risultato o in `receipt`. La griglia riporta il primo picco medio di ciascuna zona in ordine di lettura, con il fotogramma e i secondi. Controlla anche il file finale con delivery.
+`job` with stop true interrupts the process. Run the same revision again with the same settings to reuse the [intact frames](solids-checkpoints.md) within cacheMiB (256 per project by default, 0 turns it off). Completed work deletes its own cache. The local state of the film goes from preview to finished file. The [continuity check](solids-review.md) analyses small grids before compression. To see where the light changes, look for `review.regions.peaks` in the result or in `receipt`. The grid gives the first mean peak of each zone in reading order, with its frame and seconds. Check the final file with delivery as well.
 
-Se lo spazio sul volume scende, il film ha precedenza sui nuovi salvataggi temporanei. In quel caso `checkpoints.lowSpace` conta i fotogrammi esclusi dalla cache per questo motivo. I fotogrammi disponibili restano utilizzabili alla ripresa.
+If free space on the volume drops, the film takes priority over new temporary saves. In that case `checkpoints.lowSpace` counts the frames left out of the cache for this reason. Available frames can still be used when you resume.
 
-Se un processo si interrompe durante la pubblicazione, una scena o una ricevuta già collegata al suo nome definitivo resta leggibile anche quando esiste ancora la copia temporanea interna dello stesso file. I file non pubblicati e i collegamenti esterni restano esclusi. Vision lascia intatti i residui di un arresto forzato.
+If a process stops during publication, a scene or receipt already linked to its final name stays readable even while the internal temporary copy of the same file still exists. Unpublished files and external links stay excluded. Vision leaves the remains of a forced stop untouched.
 
-I risultati appaiono in images, assets o out. Ogni uscita ha una numerazione indipendente. `receipt` con project, name e l’eventuale exportNumber (receipt.revision nell’esito) restituisce la ricevuta della singola uscita, con revisione sorgente, impronta, impostazioni e risultato. Se omesso, apre la più recente. Per un [RVP](solids-cloud.md) cerca il nome della parte con `result.partIds[id - 1]`, dove id è il numero di particle_catalog. Conserva la scena per materiali, animazione e impostazioni che il modello di punti non trasporta.
+Results appear in images, assets or out. Each output has its own numbering. `receipt` with project, name and an optional exportNumber (receipt.revision in the result) returns the receipt of a single output, with source revision, fingerprint, settings and result. If omitted, it opens the most recent one. For an [RVP](solids-cloud.md) find the part name with `result.partIds[id - 1]`, where id is the number in particle_catalog. Keep the scene for the materials, animation and settings that the point model does not carry.
 
-## Controlli mirati
+## Targeted checks
 
-Con `detail` verifichi [i dettagli alla risoluzione di uscita](solids-photo.md) cambiando istante o campionamento sullo stesso ritaglio. Con `compare` confronti [due revisioni](solids-extensions.md) alla stessa posa temporale e ricevi un PNG affiancato. Dopo un film, [review.endpoints](solids-review.md) individua i fotogrammi con più pixel ai limiti della gamma RGB.
+With `detail` you check [details at output resolution](solids-photo.md), changing the time or the sampling on the same crop. With `compare` you compare [two revisions](solids-extensions.md) at the same point in time and get a side-by-side PNG. After a film, [review.endpoints](solids-review.md) finds the frames with the most pixels at the limits of the RGB range.
 
-Se `inspect` restituisce `sampling`, controlla i dettagli che rischiano di scomparire fra una posa e l’altra. Se presente, `sampling.examples[0].detail` contiene il ritaglio da provare con la stessa sorgente. `trySamples` suggerisce un primo valore di `samples` da provare sulla scena alla risoluzione finale. Con `inspect` aggiungi `sweep:true` per rilevare i contatti anche tra fotogrammi nelle traiettorie lineari di sfere e centro ottico. Verifica le esclusioni in `sweep.excluded` e il limite in `sweep.truncated`. Usa `occlusion:true` per stimare quali oggetti si vedono, quali appaiono coperti e quali sono troppo piccoli per trarre conclusioni dai campioni. Per una verifica visiva richiedi una preview a quel tempo. Nella verifica del film, una discontinuità nella griglia ridotta può corrispondere al disegno stesso. Consulta anche il controllo sui pixel originali.
+If `inspect` returns `sampling`, check the details that may vanish between one pose and the next. When present, `sampling.examples[0].detail` holds the crop to try with the same source. `trySamples` suggests a first value of `samples` to try on the scene at final resolution. Add `sweep:true` to `inspect` to find contacts between frames too, on the linear paths of spheres and of the optical centre. Check the exclusions in `sweep.excluded` and the limit in `sweep.truncated`. Use `occlusion:true` to estimate which objects are visible, which look covered and which are too small for the samples to tell. For a visual check ask for a preview at that time. In the film check, a discontinuity in the reduced grid can be part of the design itself. Look at the check on the original pixels too.
 
-Quando chiedi uno stop, `stopping` indica che il processo sta annullando il lavoro e chiudendo i file. Aspetta `stopped` prima di riprendere. Se l'uscita è già stata pubblicata il processo può restituire `done`.
+When you ask for a stop, `stopping` means the process is cancelling the work and closing its files. Wait for `stopped` before you resume. If the output was already published the process can return `done`.
