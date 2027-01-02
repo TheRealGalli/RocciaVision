@@ -46,16 +46,16 @@ export async function openFilm(film,base='.'){
     // sound of the clips, at the speed of the picture
     if(C.length){const prev=V.length?(a?'[mx]':'[vo]'):a?'[mu]':null;C.forEach((s,i)=>{const v=s.speed??1;if(typeof v!=='number'||v<.25||v>8)throw new Error('sound: a clip with sound needs one constant speed, from 0.25 to 8');inp.push('-i',path.resolve(base,s.clip));const L=(s.to-s.from)*v,d=Math.round(s.from*1000),T=[];let q=v;while(q>2){T.push('atempo=2');q/=2}while(q<.5){T.push('atempo=0.5');q*=2}T.push('atempo='+q);f.push(`[${n++}:a]atrim=${s.start||0}:${(s.start||0)+L},asetpts=PTS-STARTPTS,${T.join(',')},afade=t=in:d=0.01,afade=t=out:st=${Math.max(0,s.to-s.from-.03)}:d=0.03,volume=${s.sound===true?1:s.sound},aresample=48000,aformat=channel_layouts=stereo,adelay=${d}|${d}[c${i}]`)});f.push(`${prev||''}${C.map((_,i)=>`[c${i}]`).join('')}amix=inputs=${C.length+(prev?1:0)}:normalize=0:duration=longest,apad=whole_dur=${end}[cx]`)}
     const last=C.length?'[cx]':V.length?(a?'[mx]':'[vo]'):a?'[mu]':null;if(!last)return null;f.push(`${last}alimiter=limit=.86:level=0,atrim=0:${end}[au]`);return{inp,f:f.join(';')}}
-  async function render(out,{from=0,to=frames,onFrame,crf=17,preset='veryfast',signal:stop,instagram=false}={}){
+  async function render(out,{from=0,to=frames,onFrame,onPixels,crf=17,preset='veryfast',signal:stop,instagram=false}={}){
     const au=from===0&&to===frames?sound():null
     if(instagram&&from===0&&to===frames){
       const {renderInstagram}=await import('./instagram.js')
       const audio=au?[...au.inp,'-filter_complex',au.f,'-map','0:v','-map','[au]']:[]
       try{
-        return await renderInstagram(out,{W,H,fps,frames,audio,signal:stop,pixels:async t=>{await frame(t);return cv.data()},
+        return await renderInstagram(out,{W,H,fps,frames,audio,onPixels,signal:stop,pixels:async t=>{await frame(t);return cv.data()},
           onProgress:t=>onFrame?.(t*frames,frames)})
       }finally{for(const x of live.values())x.stop?.();live.clear()}
     }
     const tmp=out+'.part.mp4';const ff=spawn(ffmpegPath(),['-v','error','-y','-f','rawvideo','-pix_fmt','rgba','-s',`${W}x${H}`,'-framerate',''+fps,'-i','-',...(au?[...au.inp,'-filter_complex',au.f,'-map','0:v','-map','[au]',...aac(320),'-ar','48000']:['-an']),'-vf','scale=out_range=tv:out_color_matrix=bt709,format=yuv420p','-c:v','libx264','-profile:v','high','-preset',preset,'-crf',''+crf,...(crf<=15?[]:['-maxrate','25M','-bufsize','50M']),'-g',''+fps*2,'-threads','2','-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-movflags','+faststart',tmp],{stdio:['pipe','inherit','pipe']});let er='';ff.stderr.on('data',d=>er+=d);const done=once(ff,'close');ff.stdin.on('error',()=>{})
-    for(let n=from;n<to;n++){if(stop?.aborted){ff.kill();await done;fs.rmSync(tmp,{force:true});throw new Error('stopped')}try{await frame(n/fps)}catch(e){ff.kill();await done;fs.rmSync(tmp,{force:true});throw e}if(ff.exitCode!==null)break;if(!ff.stdin.write(Buffer.from(cv.data())))await once(ff.stdin,'drain');onFrame?.(n-from+1,to-from)}ff.stdin.end();const [code]=await done;for(const x of live.values())x.stop?.();live.clear();if(code)throw new Error('ffmpeg: '+er.slice(-400));fs.renameSync(tmp,out);return{file:out,seconds:(to-from)/fps,width:W,height:H,fps}}
+    for(let n=from;n<to;n++){if(stop?.aborted){ff.kill();await done;fs.rmSync(tmp,{force:true});throw new Error('stopped')}try{await frame(n/fps)}catch(e){ff.kill();await done;fs.rmSync(tmp,{force:true});throw e}if(ff.exitCode!==null)break;if(!ff.stdin.write(Buffer.from(cv.data())))await once(ff.stdin,'drain');onPixels?.(n-from+1,cv);onFrame?.(n-from+1,to-from)}ff.stdin.end();const [code]=await done;for(const x of live.values())x.stop?.();live.clear();if(code)throw new Error('ffmpeg: '+er.slice(-400));fs.renameSync(tmp,out);return{file:out,seconds:(to-from)/fps,width:W,height:H,fps}}
   return{frame,render,frames,end,fps,W,H,shots:S,signals,signal,pairing,shot,sec,N}}

@@ -5,7 +5,7 @@ import fs from'node:fs';import path from'node:path';import{fileURLToPath}from'no
 import{build,extent}from'./shape.js';import{makeLight}from'./light.js';import{surface}from'./mesh.js';import{readGlb,pose,posedMesh}from'./glb.js';import{inside,sceneOf,stamp}from'./scenefile.js';import{toSrgb,toLin}from'./color.js'
 const {min,max,abs,sqrt,hypot,round,floor,PI}=Math,clamp=(x,a,b)=>x<a?a:x>b?b:x,CACHE=path.join(path.dirname(fileURLToPath(import.meta.url)),'..','.cache','cloud'),VERSION=4
 export async function cloud(spec,n=1<<18,{base='.',time={},cache=true}={}){
-  if(typeof spec==='string'||spec?.objects||spec?.design!==undefined||spec?.rigidBodies!==undefined||spec?.street!==undefined||spec?.strokes!==undefined||spec?.parametric!==undefined||spec?.disc===true||spec?.text!==undefined)spec={scene:spec}
+  if(typeof spec==='string'||spec?.objects||spec?.gears!==undefined||spec?.design!==undefined||spec?.rigidBodies!==undefined||spec?.street!==undefined||spec?.strokes!==undefined||spec?.parametric!==undefined||spec?.disc===true||spec?.text!==undefined)spec={scene:spec}
   if(!spec?.scene)throw Error('cloud: set scene to a project scene, .glb, .obj, .stl, .geo.json or .rvp')
   if(!Number.isFinite(n))throw Error('cloud: invalid point count')
   n=round(clamp(n,100,2e6))
@@ -16,6 +16,10 @@ export async function cloud(spec,n=1<<18,{base='.',time={},cache=true}={}){
   if(typeof spec.scene==='string'&&/\.ply$/i.test(spec.scene)){
     const {plyCloud}=await import('./ply.js')
     return plyCloud(inside(base,spec.scene,'model'),n)
+  }
+  if(spec.scene.gears!==undefined){
+    const {gearSource}=await import('./machine/gear-source.js')
+    return gearSource(spec.scene,n)
   }
   if(spec.scene.design!==undefined){
     const {designCloud}=await import('./design-3d.js')

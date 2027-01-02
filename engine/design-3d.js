@@ -1,4 +1,8 @@
 // One recipe for nominal checks, RVP export, preview and particle_video.
+import {solid} from './machine/solid.js'
+import {deformCloud} from './machine/deform.js'
+import {compileBuild} from './machine/build.js'
+import {compileReveal} from './machine/reveal.js'
 import {restDesign} from './core/design-reference.js'
 import {designBending,bendingTransform} from './design-bending.js'
 import {stageLoads} from './design-stage-loads.js'
@@ -157,19 +161,47 @@ export function design3d(args){
 }
 
 function checked(source,n){
- fields(source,['design','bending'],'source')
+ fields(source,['design','bending','study','fem'],'source')
  const {report,native,reference,failed,layout}=compile(source.design)
  if(!report.pass){
   const cause=report.solver.conflicts[0]?.label??report.solver.free[0]?.parts[0]??failed[0]?.label??'audit'
   throw Error('design_3d: unresolved constraints or failed checks at '+cause+', inspect design_3d before sampling')
  }
  check(n===undefined||n>=native.length,'expected at least one sample for each design part')
- let transform
+ let transform,deform
+ if(source.fem!==undefined){
+  fields(source.fem,['mesh','amplify'],'fem')
+  check(source.bending===undefined,'use one displacement model, fem or bending')
+  const {mesh,amplify=1}=source.fem
+  const solution=solid(mesh)
+  check(Number.isFinite(amplify)&&amplify>=0,'fem.amplify must be nonnegative')
+  check(n===undefined||n<=1e6&&n*mesh.cells.length<=32e6,'fem point-cell budget exceeded')
+  const {center,scale,metresPerUnit}=report.frame
+  const display={scale:1/metresPerUnit,origin:center.map(x=>x*scale*metresPerUnit),amplify}
+  deform=rows=>deformCloud(rows,mesh,solution,display)
+ }
  if(source.bending!==undefined){
   fields(source.bending,['part','axis','loadAxis','support','forceN','youngGPa','uniformNPerM','selfWeight'],'source.bending')
   transform=bendingTransform(layout,report.frame,designBending(layout,source.bending,report))
  }
- return {native,reference,transform}
+ if(source.study!==undefined){
+  const study=source.study
+  fields(study,['progress','stages','reveal'],'study')
+  check((study.stages===undefined)!==(study.reveal===undefined),'study needs stages or reveal')
+  check(Number.isFinite(study.progress)&&study.progress>=0&&study.progress<=1,'study.progress must be in [0,1]')
+  if(study.reveal!==undefined)check(n===undefined||n<=1000000,'reveal supports up to 1000000 points')
+  // Validate stage IDs and options in planning without allocating the whole cloud.
+  const sample=new Float32Array(native.length*12)
+  native.forEach((p,i)=>{sample[12*i+11]=p.part})
+  applyStudy(sample,study)
+ }
+ return {native,reference,transform,deform}
+}
+
+function applyStudy(points,study){
+ if(study===undefined)return points
+ return study.stages!==undefined ? compileBuild(points,study.stages)(study.progress)
+  : compileReveal(points,study.reveal)(study.progress)
 }
 
 // Also used during planning, when no model buffer exists yet.
@@ -178,6 +210,7 @@ export function validateDesignSource(source,n){
 }
 
 export function designCloud(source,n){
- const {native,reference,transform}=checked(source,n)
- return sampleDesign(native,n,reference,transform)
+ const {native,reference,transform,deform}=checked(source,n)
+ const rows=sampleDesign(native,n,reference,transform)
+ return applyStudy(deform?deform(rows):rows,source.study)
 }

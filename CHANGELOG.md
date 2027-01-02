@@ -1,6 +1,13 @@
 # Changelog
 
-Dates are in 2026.
+## 1.0.0 · 2 January 2027
+
+- Plan a shot with the nine areas of vision_toolkit in the main server.
+- Render smooth transmissive solids on CPU. Add bounded RVP layers to analytic scenes.
+- Check cost and camera before exports. Reuse pinned requests, inspect receipts, share templates locally and pair existing audio with rendered films.
+- Check offline upgrades and retain rollback files. See [workflow and limitations](guides/vision-one.md).
+
+Dates below are in 2026.
 
 ## 0.10.0 · 31 December
 

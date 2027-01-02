@@ -1,10 +1,12 @@
 # Installation
 
-Extract the [Vision ZIP](https://github.com/TheRealGalli/RocciaVision/releases/download/v0.10.0/RocciaVision.zip) into an empty location or alongside Roccia Audio. With the ZIP, skip the clone command. Run the remaining commands from the parent of the extracted folder.
+The [Roccia MCP workspace](https://github.com/TheRealGalli/roccia-mcp) includes both modules. If you have it, skip cloning and downloading Vision. Start in the extracted Roccia MCP folder.
+
+For Vision alone, extract the [Vision ZIP](https://github.com/TheRealGalli/RocciaVision/releases/download/v1.0.0/RocciaVision.zip) into an empty location or alongside Roccia Audio. With the ZIP, skip the clone command. Run the remaining commands from the parent of the extracted folder.
 For a new installation, run the commands below from your Roccia MCP workspace or another folder of your choice.
 The public Audio download does not contain Vision. If you already have Vision, keep its existing location.
 
-You need [Node.js](https://nodejs.org) 20 or later, and `ffmpeg` for films and music.
+You need [Node.js](https://nodejs.org) 20 or later, and `ffmpeg` for films and music. Pairing an audio track with a solids film requires FFmpeg and ffprobe with the fd protocol.
 
 ```bash
 git clone https://github.com/TheRealGalli/RocciaVision "Roccia Vision"
@@ -17,6 +19,12 @@ npm test
 graphics chip, pictures and drawn films still work, slower. `VISIONS_GPU=0` turns the graphics chip off.
 
 `npm test` uses temporary folders. On a computer with 8 GB of memory run it once at a time, with nothing heavy open.
+
+## Local editing monitor
+
+After installation, run `node live/monitor-cli.js --open` from the Vision folder. Choose **Progetti → Planetario 3D** to inspect the sample. **Crea progetto esempio** writes a new editable project only when selected. To limit the Vision browser to an existing project, run `node live/monitor-cli.js my-project --open`. Keep the local URL private and press Ctrl+C to stop the server.
+
+The [Monitor guide](../guides/monitor.md) covers scene selection, draft revisions and listening with Audio. The standard MCP server exposes `monitor`. Compatible MCP Apps clients can display a scene selector when reading a draft. The local browser works independently of chat integration.
 
 ## Optional live tracking
 

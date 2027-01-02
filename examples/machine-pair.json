@@ -1,0 +1,26 @@
+{
+ "study": {
+  "kind": "pair",
+  "input": {
+   "geometry": {
+    "module": 0.002,
+    "driver": 20,
+    "driven": 40,
+    "pressureDeg": 20,
+    "phase": 0.25
+   },
+   "drive": {
+    "J1": 0.0001,
+    "J2": 0.0004,
+    "stiffness": 10000,
+    "damping": 2,
+    "gap": 0.0001,
+    "torque": 0.05,
+    "load": 0.02,
+    "hz": 12000,
+    "steps": 1200,
+    "every": 12
+   }
+  }
+ }
+}

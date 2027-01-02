@@ -1,0 +1,11 @@
+{
+ "machine":{
+  "hz":480,
+  "field":{"electric":[0,0,0.2],"magnetic":[0,0,1]},
+  "particles":[
+   {"id":"positive","position":[0,0,0],"velocity":[1,0,0],"mass":1,"charge":6},
+   {"id":"negative","position":[0,0,0],"velocity":[1,0,0],"mass":1,"charge":-6}
+  ]
+ },
+ "steps":480,"every":4,"trails":{"scale":500,"maxPoints":128}
+}

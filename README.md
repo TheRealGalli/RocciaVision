@@ -24,9 +24,13 @@
 
 # Roccia Vision
 
-[**Download Vision 0.10.0**](https://github.com/TheRealGalli/RocciaVision/releases/download/v0.10.0/RocciaVision.zip) · [Roccia MCP](https://github.com/TheRealGalli/roccia-mcp) · [Choose modules](https://rocciamcp.com/modules.html) · [Roccia Audio](https://github.com/TheRealGalli/RocciaAudio) · [What’s new in 0.10.0](CHANGELOG.md)
+[**Download Vision 1.0.0**](https://github.com/TheRealGalli/RocciaVision/releases/download/v1.0.0/RocciaVision.zip) · [Roccia MCP](https://github.com/TheRealGalli/roccia-mcp) · [Choose modules](https://rocciamcp.com/modules.html) · [Roccia Audio](https://github.com/TheRealGalli/RocciaAudio) · [What’s new in 1.0.0](CHANGELOG.md)
 
 **An open-source engine for 3D design, physics, particle animation and film. Run it locally, with or without AI.**
+
+Open the extracted folder in your MCP client and ask it to read [AGENTS.md](AGENTS.md). If you downloaded the complete Roccia MCP workspace, open its root folder. Follow the [setup guide](docs/install.md) to install dependencies.
+
+**New in 1.0** · Build a product shot with editable solids, preview smooth glass on CPU, add particles and check the camera and rendering budget. Reuse a saved scene for a still, a model or a film. The [workflow guide](guides/vision-one.md) covers the tools, local library and limits.
 
 Start with a mechanism. Give each piece a name and a dimension. Pull it apart to explain how it works, follow a
 collision in slow motion or make the pieces fall into place on the beat. The geometry lives in a readable file.
@@ -305,11 +309,11 @@ Choose one local MCP profile. The counts below are the tools advertised at start
 
 | Command | Use it for | Tools |
 |---|---|---:|
-| `node mcp/server.js` | General studio work | 61 |
+| `node mcp/server.js` | General studio work | 66 |
 | `node mcp/ai.js` | Compact discovery, edits and selective reads | 3 |
-| `node mcp/shapes.js` | Read-only geometry and timing with Node alone | 7 |
+| `node mcp/shapes.js` | Read-only geometry and timing with Node alone | 8 |
 | `node mcp/visual.js` | Geometry, drawing and music videos | 28 |
-| `node mcp/director.js` | Shot planning and direction | 28 |
+| `node mcp/director.js` | Shot planning and direction | 29 |
 
 With the [compact profile](guides/ai.md), use `vision_help` to find a field, `vision_run` to run a tool and
 `vision_get` to read selected columns from its result. For a revision, send the reference and the changed fields.

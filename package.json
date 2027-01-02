@@ -1,6 +1,6 @@
 {
  "name": "roccia-visions",
- "version": "0.10.0",
+ "version": "1.0.0",
  "private": true,
  "type": "module",
  "license": "Apache-2.0",
@@ -49,6 +49,7 @@
   "examples",
   "visions.js",
   "Apri Roccia Vision.command",
+  "Apri Monitor Vision.command",
   "LICENSE",
   "LICENSES",
   "NOTICE",

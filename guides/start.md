@@ -1,5 +1,13 @@
 # Start here
 
+[Percorso 1.0 e limiti del motore](vision-one.md)
+
+Per pianificare e controllare il lavoro usa [vision_toolkit](toolkit.md). Per fotografie di prodotto, superfici animate e modelli RVP ricavati dalla stessa scena usa [solid_studio](solids.md). Nel profilo compatto chiama `vision_run` con il nome dello strumento in `tool` e la richiesta in `args`.
+
+Su Mac con Apple Silicon, se la CLI segnala `Cannot find native binding`, confronta `node -p "process.arch"` con l’architettura delle dipendenze in `node_modules/@napi-rs/`. Se il terminale restituisce `x64` e il progetto usa `canvas-darwin-arm64`, prova il Node nativo già installato. Con Homebrew nella posizione standard verifica `/opt/homebrew/bin/node -p "process.arch"` e, se restituisce `arm64`, usa `/opt/homebrew/bin/node visions.js` dalla cartella del motore. Mantieni i client e i percorsi funzionanti.
+
+**[Monitor locale](monitor.md)**. Per esplorare un oggetto, ascoltare un mix e provare tagli senza render avvia `node live/monitor-cli.js --open`. Con il server MCP usa `monitor` per aprire un progetto, verificare una bozza o salvarne una revisione.
+
 **[Roccia Vision 0.7 · Regia MCP](regia-mcp.md)**. Per la regia senza interfaccia usa `node mcp/director.js` o il server completo `node mcp/server.js`. Parti da `particle_catalog`, prepara i motivi con `visual_score` e controlla `vision_preview` prima di salvare con `particle_video`. Per fisica, volume e formato RVP2 consulta [Materia](materia.md).
 
 **[Roccia Vision 0.6 · Regia](regia.md)**. Apri `Apri Roccia Vision.command` sul Mac o esegui `node visions.js studio --open`. Con il server privato `node mcp/server.js` usa `studio_take` per una presa completa, `motion_rig` per i vincoli, `scene_set` per Blender e i riferimenti, `av_score` per coordinare gli agenti e `av_edit` per il montaggio. Scegli una versione musicale esplicita, conserva le sorgenti e controlla i provini.

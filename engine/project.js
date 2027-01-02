@@ -1,9 +1,11 @@
 // project.js: folders, versions, looks, checks, renders. The MCP server and the command line both use only this.
+import {checkpoint} from './studio-preview.js'
 import {isReel,reelWarning} from './instagram.js'
 import {checkParticleRoute} from './shot-policy.js'
-import{songOf,projectsOfMusic}from'./shared.js';import{toSrgb}from'./color.js';import{backgrounds}from'./core/backgrounds.js';import{SHAPES as SIGNS}from'./core/glyphs.js';import fs from'node:fs';import path from'node:path';import{createHash}from'node:crypto';import{fileURLToPath}from'node:url';import{spawn,spawnSync}from'node:child_process';import{createCanvas,loadImage}from'@napi-rs/canvas'
+import{songOf,projectsOfMusic}from'./shared.js';import{toSrgb}from'./color.js';import{backgrounds}from'./core/backgrounds.js';import{SHAPES as SIGNS}from'./core/glyphs.js';import fs from'node:fs';import path from'node:path';import{createHash,randomUUID}from'node:crypto';import{fileURLToPath}from'node:url';import{spawn,spawnSync}from'node:child_process';import{createCanvas,loadImage}from'@napi-rs/canvas'
 import{build,SHAPES}from'./shape.js';import{paint}from'./studio.js';import{press,pngFile,shrinker,cellOf,toCanvas}from'./press.js';import*as X from'./export.js';import{openFilm}from'./film.js';import{PRESETS,LIGHTS}from'./light.js';import*as Q from'./measure.js';import{toLin}from'./color.js';import{ST}from'./matter.js';import{panelFile}from'./panels.js';import{openVideo,worlds,sourceOf,closeChip}from'./video.js'
 import {withHeavyJob} from './heavy.js'
+import {acquireSaveLock} from './solids/save-lock.js'
 export const HOME=path.resolve(process.env.VISIONS_HOME||path.join(path.dirname(fileURLToPath(import.meta.url)),'..','projects'))
 const ok=n=>{if(!/^[A-Za-z0-9][\w-]{0,60}$/.test(n||''))throw new Error(`"${n}" is not a good name: use letters, digits, - and _ (no spaces, no slashes)`);return n}
 export const dir=p=>path.join(HOME,ok(p));const need=p=>{const d=dir(p);if(!fs.existsSync(d))throw new Error(`project "${p}" does not exist (projects: ${list().map(x=>x.name).join(', ')||'none yet'})`);return d}
@@ -15,15 +17,170 @@ export const kind=d=>d.acts?'video':d.shots?'film':'scene'
 export function create(p,note=''){const d=dir(p);if(fs.existsSync(d))throw new Error(`project "${p}" already exists`);for(const f of ['assets','out','versions'])fs.mkdirSync(path.join(d,f),{recursive:true});fs.writeFileSync(path.join(d,'NOTES.md'),`# ${p}\n\n${note}\n`);return d}
 const file=(p,n)=>path.join(need(p),ok(n)+'.json');export const read=(p,n)=>{const f=file(p,n);if(!fs.existsSync(f))throw new Error(`"${n}" does not exist in "${p}" (there are: ${works(p).map(w=>w.name).join(', ')||'none'})`);return JSON.parse(fs.readFileSync(f,'utf8'))}
 // a scene may start from another one: {"extends":"base","objects":{"moon":{"material":"gold"}}}
-function resolve(p,d,deep=0){if(typeof d==='string')d=read(p,d.replace(/\.json$/,''));if(d.extends){if(deep>6)throw new Error('extends: too many levels, or a circle');const b=structuredClone(resolve(p,d.extends,deep+1)),{extends:_,objects,...r}=d;Object.assign(b,r);if(Array.isArray(objects))b.objects=objects;else if(objects)for(const [n,v] of Object.entries(objects)){const i=b.objects.findIndex(o=>o.name===n);if(v===null){if(i>=0)b.objects.splice(i,1)}else if(i<0)b.objects.push({name:n,...v});else b.objects[i]={...b.objects[i],...v}}return b}return d}
-export function load(p,n){const d=structuredClone(resolve(p,read(p,n)));if(d.acts){for(const f of files(p,d))if(!fs.existsSync(inside(p,f)))throw new Error(`"${f}" is not in the project (use the tool asset, or song)`);return d}if(d.shots)d.shots=d.shots.map((s,i)=>{if(s.image)inside(p,s.image);if(s.photo)inside(p,s.photo);if(s.clip)inside(p,s.clip);for(const f of s.behind?.panels||[])inside(p,panelFile(f));if(!s.scene)return s;try{return{...s,scene:resolve(p,s.scene)}}catch(e){throw new Error(`shots[${i}].scene: ${e.message}`)}});for(const v of d.voice||[])inside(p,v.file);if(d.music?.file)inside(p,d.music.file);if(typeof d.music?.timing==='string')inside(p,d.music.timing);walk(d,(o)=>{if(o.drawing?.image)inside(p,o.drawing.image)});return d}
+function resolve(p,d,deep=0,root){
+ if(typeof d==='string'){
+  const name=d.replace(/\.json$/,'')
+  if(root&&name.toLowerCase()===root.toLowerCase())throw new Error('extends: a circle')
+  d=read(p,name)
+ }
+ if(d.extends){if(deep>6)throw new Error('extends: too many levels, or a circle');const b=structuredClone(resolve(p,d.extends,deep+1,root)),{extends:_,objects,...r}=d;Object.assign(b,r);if(Array.isArray(objects))b.objects=objects;else if(objects)for(const [n,v] of Object.entries(objects)){const i=b.objects.findIndex(o=>o.name===n);if(v===null){if(i>=0)b.objects.splice(i,1)}else if(i<0)b.objects.push({name:n,...v});else b.objects[i]={...b.objects[i],...v}}return b}return d}
+export function load(p,n){return loadData(p,read(p,n))}
+function loadData(p,raw,root){const d=structuredClone(resolve(p,raw,0,root));if(d.acts){for(const f of files(p,d))if(!fs.existsSync(inside(p,f)))throw new Error(`"${f}" is not in the project (use the tool asset, or song)`);return d}if(d.shots)d.shots=d.shots.map((s,i)=>{if(s.image)inside(p,s.image);if(s.photo)inside(p,s.photo);if(s.clip)inside(p,s.clip);for(const f of s.behind?.panels||[])inside(p,panelFile(f));if(!s.scene)return s;try{return{...s,scene:resolve(p,s.scene,0,root)}}catch(e){throw new Error(`shots[${i}].scene: ${e.message}`)}});for(const v of d.voice||[])inside(p,v.file);if(d.music?.file)inside(p,d.music.file);if(typeof d.music?.timing==='string')inside(p,d.music.timing);walk(d,(o)=>{if(o.drawing?.image)inside(p,o.drawing.image)});return d}
 // every file a video reads: the photo, the song, and each of its pictures
 const files=(p,d)=>[d.partMap,typeof d.photo==='string'?d.photo:0,d.music?.file,d.music?.voice,typeof d.music?.timing==='string'?d.music.timing:0,...Object.values(d.faces||{}).map(v=>typeof v?.scene==='string'?v.scene:0),...Object.values(d.pictures||{}).flatMap(v=>[v?.performance,v?.chain]),...Object.values(d.pictures||{}).map(v=>typeof v==='string'?v:(typeof v?.geometry==='string'?v.geometry:0)||(typeof v?.ink==='string'?v.ink:0)||v?.image||v?.clip||(/\.\w+$/.test(v?.web||'')?v.web:0)||(typeof v?.scene==='string'?v.scene:0)),...(d.acts||[]).flatMap(a=>[a.set,...(Array.isArray(a.world)?a.world.map(l=>l?.set):[])]).flatMap(s=>[s?.scene,s?.target])].filter(f=>typeof f==='string').map(f=>/\.\w+$/.test(f)?f:f+'.json')
 const walk=(o,f)=>{if(o&&typeof o==='object'){if(!Array.isArray(o))f(o);for(const v of Object.values(o))walk(v,f)}}
 export async function validate(p,d){const base=need(p);if(d.acts){if(d.finish||Object.keys(d.worlds||{}).length)await clip(p,d);else await openVideo(typeof d.photo==='object'?{...d,photo:undefined}:d,base,{plan:true});return}const KEYS=['size','camera','light','objects','materials','sky','skyLights','fog','exposure','glow','marks','vars','far','bounces','note','title','extends','parts','model'];const one=async(s,w)=>{if(s.model)(await import('./model.js')).options(s.model);if(s.size&&(!Array.isArray(s.size)||s.size.length!==2||s.size.some(v=>!(v>=64&&v<=20000))))throw new Error(`${w}size: [width,height] from 64 to 20000`);for(const k of Object.keys(s))if(!KEYS.includes(k))throw new Error(`${w}${k}: unknown property (allowed: ${KEYS.join(', ')})`);if(!Array.isArray(s.objects)||!s.objects.length)if(!s.sky)throw new Error(`${w}objects: a scene needs at least one object, or a sky`);const {makeLight}=await import('./light.js');makeLight(s,await build(s,{base,signals:s.__signals||[]}))};if(d.shots){const f=await openFilm(d,base);for(const [i,s] of f.shots.entries())if(s.clip){try{const {clipShot}=await import('./clip.js');if(!fs.existsSync(inside(p,s.clip)))throw new Error(`clip: "${s.clip}" is not in the project (use the tool asset)`);for(const q of s.behind?.panels||[])if(!fs.existsSync(inside(p,panelFile(q))))throw new Error(`behind.panels: "${panelFile(q)}" is not in the project`);await clipShot(s,{W:f.W,H:f.H,base,signals:f.signals,t0:s.from,t1:s.to,timeAt:t=>({t:t-s.from,T:t,p:(t-s.from)/(s.to-s.from),beat:0,bar:0,...Object.fromEntries(f.signals.map(k=>[k,f.signal(k,t)]))}),fps:f.fps,onlyPlan:true})}catch(e){throw new Error(`shots[${i}].${e.message}`)}}else if(s.photo){if(!fs.existsSync(inside(p,s.photo)))throw new Error(`shots[${i}].photo: "${s.photo}" is not in the project (use the tool asset)`);try{(await import('./photo.js')).motion(s,f.signals);if(s.behind)(await import('./panels.js')).checkPanels(s.behind,f.signals)}catch(e){throw new Error(`shots[${i}].${e.message}`)}}else if(s.sc){try{const {makeLight}=await import('./light.js');makeLight(s.sc,await build(s.sc,{base,signals:f.signals}))}catch(e){throw new Error(`shots[${i}] ${e.message}`)}}return f}await one(d,'')}
-export async function write(p,n,d,{keep=true,allowFlat3D=true}={}){const f=file(p,n),full=JSON.stringify(d,null,1);if(full.length>2e6)throw new Error('too big');const old=fs.existsSync(f)?fs.readFileSync(f,'utf8'):null;if(old!==null&&keep)save(p,n,old);fs.writeFileSync(f,full);try{const fullWork=load(p,n);checkParticleRoute(fullWork,allowFlat3D);await validate(p,fullWork)}catch(e){if(old===null)fs.rmSync(f);else fs.writeFileSync(f,old);throw new Error(`nothing was saved. ${e.message}`)}return f}
-function save(p,n,txt){const d=path.join(need(p),'versions',n);fs.mkdirSync(d,{recursive:true});const v=fs.readdirSync(d).length+1,same=s=>JSON.stringify(JSON.parse(s));if(v>1){const last=path.join(d,String(v-1).padStart(3,'0')+'.json');if(fs.existsSync(last)&&same(fs.readFileSync(last,'utf8'))===same(txt))return v-1}const f=path.join(d,String(v).padStart(3,'0')+'.json');fs.writeFileSync(f,txt);return v}
-export const versions=(p,n)=>{const d=path.join(need(p),'versions',ok(n));return fs.existsSync(d)?fs.readdirSync(d).sort().map(f=>({version:+f.slice(0,3),saved:fs.statSync(path.join(d,f)).mtime.toISOString().slice(0,16)})):[]}
+// Validate the candidate in memory. An invalid edit must never become visible
+// to the Studio, another client, or the renderer, even for one await.
+function snapshot(f){
+ const stat=fs.lstatSync(f,{throwIfNoEntry:false})
+ if(!stat)return null
+ if(!stat.isFile())throw Error('Expected a regular scene file')
+ return fs.readFileSync(f,'utf8')
+}
+export async function write(p,n,d,{keep=true,allowFlat3D=true,backgroundPreview=false}={}){
+ const f=file(p,n),full=JSON.stringify(d,null,1)
+ if(full.length>2e6)throw new Error('too big')
+ const old=snapshot(f)
+ try{
+  const candidate=loadData(p,JSON.parse(full),n)
+  checkParticleRoute(candidate,allowFlat3D)
+  await validate(p,candidate)
+ }catch(e){throw new Error(`nothing was saved. ${e.message}`)}
+ // Serialize the short commit and live-slot reservation across CLI/MCP processes.
+ // Never lock while waiting for the GPU. An external edit wins over a stale save.
+ const lock=path.join(need(p),'.'+n.toLowerCase()+'.save-lock')
+ const tmp=f+'.'+randomUUID()+'.tmp'
+ const release=acquireSaveLock(lock)
+ let preview
+ try{
+  const ensureCurrent=()=>{
+   if(snapshot(f)!==old)throw Error('The scene changed during validation. Reload before retrying.')
+  }
+  ensureCurrent()
+  if(old!==null&&keep)save(p,n,old)
+  const mode=old===null?0o600:fs.statSync(f).mode&0o777
+  fs.writeFileSync(tmp,full,{flag:'wx',mode})
+  ensureCurrent()
+  fs.renameSync(tmp,f)
+  if(autoPreview()){
+   try{
+    const data=load(p,n)
+    if(backgroundPreview&&data.acts)queuePreview(p,n,data,old,full)
+    else preview=savedPreview(p,n,data,old)
+   }catch{}
+  }
+ }finally{
+  release()
+  fs.rmSync(tmp,{force:true})
+ }
+ try{await preview}catch{}
+ return f
+}
+const autoPreview=()=>process.env.ROCCIA_AUTO_PREVIEW!=='0'
+// A first WebGPU compile can take longer than the MCP client's request.
+// Reserve the live slot now. Only this revision may publish its draft.
+function queuePreview(p,n,data,old,full){
+ const draft=checkpoint(need(p),n)
+ if(!draft)return
+ try{
+  const prev=old?JSON.parse(old).acts:[]
+  const index=Math.max(0,data.acts.findIndex((a,k)=>JSON.stringify(a)!==JSON.stringify(prev?.[k])))
+  const hash=createHash('sha256').update(full).digest('hex')
+  const child=spawn(process.execPath,[fileURLToPath(new URL('./draft-worker.js',import.meta.url)),p,n,draft.run,hash,String(index)],
+    {detached:true,stdio:'ignore',env:{...process.env,VISIONS_HOME:HOME}})
+  child.once('error',()=>draft.finish(false))
+  child.unref()
+ }catch{draft.finish(false)}
+}
+export async function renderSavedDraft(p,n,run,hash,index){
+ const base=need(p)
+ const matches=()=>fs.lstatSync(file(p,n)).isFile()&&createHash('sha256').update(fs.readFileSync(file(p,n))).digest('hex')===hash
+ const slot=()=>checkpoint(base,n,{resumeRun:run})
+ if(!slot())return
+ try{
+  if(!matches())return slot()?.finish(false)
+  await withHeavyJob('draft '+p,async()=>{
+   const draft=slot()
+   if(!draft)return
+   if(!matches())return draft.finish(false)
+   await savedPreview(p,n,load(p,n),null,{draft,index,matches})
+  },{timeoutMs:120000})
+ }catch{slot()?.finish(false)}
+}
+async function savedPreview(p,n,d,old,worker){
+ const base=need(p)
+ if(!d.acts&&!d.shots){
+  if(!d.objects)return
+  const draft=checkpoint(base,n,{model:true})
+  if(!draft)return
+  try{
+   const [w,h]=d.size||[1080,1350],scale=512/Math.max(w,h)
+   const pic=await paint(d,{cols:Math.max(8,Math.round(w*scale)),rows:Math.max(8,Math.round(h*scale)),aa:1,time:{t:0,T:0},base})
+   draft.show(1,toCanvas(pic,{fine:true}))
+  }catch{draft.finish(false)}
+  return
+ }
+ const draft=worker?.draft??checkpoint(base,n)
+ if(!draft)return
+ try{
+  const video=d.acts?await clip(p,d):await openFilm(d,base)
+  draft.timeline(video)
+  // Show the edited shot, including edits made at the end of a long timeline.
+  const key=d.acts?'acts':'shots',previous=old?JSON.parse(old)[key]:[]
+  const i=worker?.index??d[key].findIndex((a,k)=>JSON.stringify(a)!==JSON.stringify(previous?.[k]))
+  const shot=video[key]?.[Math.max(0,i)]
+  const from=Number.isFinite(shot?.from)?shot.from:0
+  const time=Math.min((video.frames-1)/video.fps,from+Math.min(.6,((shot?.to??video.end)-from)*.5))
+  const frame=await video.frame(time)
+  if(worker&&!worker.matches())return draft.finish(false)
+  draft.show(Math.round(time*video.fps)+1,frame)
+ }catch{draft.finish(false)}
+ finally{if(d.acts)await freeClips()}
+}
+async function renderWithPreview(base,n,video,q,options){
+ const {fps,frames}=video
+ const live=checkpoint(base,n,{
+  frames:options.instagram?Math.round(frames*30/fps):options.to-options.from,
+  fps:options.instagram?30:fps,final:path.relative(base,q).split(path.sep).join('/')
+ })
+ try{
+  const result=await video.render(q,{...options,onPixels:live?.show})
+  live?.finish(true)
+  return result
+ }catch(error){live?.finish(false);throw error}
+}
+
+function revisionNumbers(dir){
+ return fs.readdirSync(dir).filter(f=>/^\d{3,}\.json$/.test(f)).map(f=>Number(f.slice(0,-5)))
+  .filter(v=>Number.isSafeInteger(v)&&v>0).sort((a,b)=>a-b)
+}
+const revisionFile=(dir,v)=>path.join(dir,String(v).padStart(3,'0')+'.json')
+// Independent look/sheet calls can also archive a revision. Publish only a
+// complete file and never reuse a number if an earlier revision was removed.
+function save(p,n,txt){
+ const d=path.join(need(p),'versions',n)
+ fs.mkdirSync(d,{recursive:true})
+ const last=revisionNumbers(d).at(-1)||0
+ if(last){
+  const prev=fs.readFileSync(revisionFile(d,last),'utf8')
+  if(prev===txt)return last
+  try{if(JSON.stringify(JSON.parse(prev))===JSON.stringify(JSON.parse(txt)))return last}catch{}
+ }
+ const temp=path.join(d,'.'+randomUUID()+'.tmp')
+ fs.writeFileSync(temp,txt,{flag:'wx',mode:0o600})
+ try{
+  for(let v=last+1;Number.isSafeInteger(v);v++){
+   try{fs.linkSync(temp,revisionFile(d,v));return v}
+   catch(e){if(e.code!=='EEXIST')throw e}
+  }
+  throw Error('Revision number out of range')
+ }finally{fs.unlinkSync(temp)}
+}
+export const versions=(p,n)=>{
+ const d=path.join(need(p),'versions',ok(n))
+ return fs.existsSync(d)?revisionNumbers(d).map(version=>({version,saved:fs.statSync(revisionFile(d,version)).mtime.toISOString().slice(0,16)})):[]
+}
 export async function restore(p,n,v){const f=path.join(need(p),'versions',ok(n),String(+v).padStart(3,'0')+'.json');if(!fs.existsSync(f))throw new Error(`version ${v} of "${n}" does not exist`);return write(p,n,JSON.parse(fs.readFileSync(f,'utf8')))}
 // small changes: path like objects[moon].material, camera.lens, shots[1].enter.seconds ; value null removes
 export async function patch(p,n,edits,options){const d=read(p,n);for(const {path:q,value} of edits){const parts=String(q).match(/[^.[\]]+/g);if(!parts||parts.some(x=>['__proto__','constructor','prototype'].includes(x)))throw new Error(`bad path "${q}"`);let o=d;for(let i=0;i<parts.length;i++){let k=parts[i];if(Array.isArray(o)&&!/^\d+$/.test(k)&&k!=='+'){const j=o.findIndex(e=>e?.name===k);if(j<0)throw new Error(`"${q}": there is no "${k}" (names: ${o.map(e=>e?.name).filter(Boolean).join(', ')})`);k=j}if(k==='+')k=o.length;if(i===parts.length-1){if(value===null){Array.isArray(o)?o.splice(k,1):delete o[k]}else o[k]=value}else{o[k]??={};o=o[k];if(typeof o!=='object')throw new Error(`"${q}": "${parts[i]}" is not an object`)}}}return write(p,n,d,options)}
@@ -106,10 +263,10 @@ export async function output(p,n,{as='image',quality='standard',time=0,detail,co
   if(d.acts){const V=await clip(p,d);if(as==='image'||as==='frame'){const q=F(`-${time.toFixed(2)}s.png`);fs.writeFileSync(q,(await V.frame(time)).toBuffer('image/png'));return{files:[rel(q)]}}if(as!=='film')throw new Error('a videoclip can be exported as "film" or as a single "frame" (with "time")');const part=from!==undefined||to!==undefined,q=F(`${quality==='draft'?'-draft':''}${part?`-${from||0}-${to??V.end}`:''}.mp4`)
     let r
     try{
-      r=await V.render(q,{instagram:isReel(V,{from,to,quality,instagram}),from:Math.round((from||0)*V.fps),to:to===undefined?V.frames:Math.min(V.frames,Math.round(to*V.fps)),scale:quality==='draft'?.5:1,crf:quality==='draft'?26:quality==='max'?17:20,preset:quality==='draft'?'ultrafast':quality==='max'?'medium':'veryfast',onFrame:(a,b)=>onProgress(a/b)})
+      r=await renderWithPreview(base,n,V,q,{instagram:isReel(V,{from,to,quality,instagram}),from:Math.round((from||0)*V.fps),to:to===undefined?V.frames:Math.min(V.frames,Math.round(to*V.fps)),scale:quality==='draft'?.5:1,crf:quality==='draft'?26:quality==='max'?17:20,preset:quality==='draft'?'ultrafast':quality==='max'?'medium':'veryfast',onFrame:(a,b)=>onProgress(a/b)})
     }finally{await freeClips()}
     const mb=fs.statSync(q).size/1e6,fl=await(await import('./flash.js')).flashes(q,{fps:r.fps}),warn=[...(V.notes||[])];if(reelWarning(r))warn.push(reelWarning(r));if(!fl.safe)warn.push(`about ${fl.perSecond} flashes in one second near ${fl.at} s: more than three can harm people with photosensitive epilepsy, soften that moment before publishing`);if(r.sound&&!r.sound.clean)warn.push(`the encoded sound has clicks near ${r.sound.clicks.slice(0,5).join(', ')} s: use an ffmpeg with aac_at (Mac) or libfdk_aac`);return{files:[rel(q)],...r,file:undefined,flashes:fl.perSecond,mb:+mb.toFixed(1),...(warn.length?{warning:warn.join(' · ')}:{})}}
-  if(d.shots){if(as==='image'||as==='frame'){const f=await openFilm(d,base),c=await f.frame(time),q=F(`-${time.toFixed(2)}s.png`);fs.writeFileSync(q,c.toBuffer('image/png'));return{files:[rel(q)]}}if(as!=='film')throw new Error('a film can be exported as "film" or as a single "frame" (with "time")');const f=await openFilm(d,base),q=F('.mp4'),r=await f.render(q,{instagram:isReel(f,{from,to,quality,instagram}),preset:quality==='draft'?'ultrafast':'slow',crf:quality==='max'?15:17,from:from?Math.round(from*f.fps):0,to:to?Math.round(to*f.fps):f.frames,onFrame:(a,b)=>onProgress(a/b)});const mb=fs.statSync(q).size/1e6,fl=await(await import('./flash.js')).flashes(q,{fps:r.fps})
+  if(d.shots){if(as==='image'||as==='frame'){const f=await openFilm(d,base),c=await f.frame(time),q=F(`-${time.toFixed(2)}s.png`);fs.writeFileSync(q,c.toBuffer('image/png'));return{files:[rel(q)]}}if(as!=='film')throw new Error('a film can be exported as "film" or as a single "frame" (with "time")');const f=await openFilm(d,base),q=F('.mp4'),r=await renderWithPreview(base,n,f,q,{instagram:isReel(f,{from,to,quality,instagram}),preset:quality==='draft'?'ultrafast':'slow',crf:quality==='max'?15:17,from:from?Math.round(from*f.fps):0,to:to?Math.round(to*f.fps):f.frames,onFrame:(a,b)=>onProgress(a/b)});const mb=fs.statSync(q).size/1e6,fl=await(await import('./flash.js')).flashes(q,{fps:r.fps})
     const warning=[reelWarning(r),fl.safe?'':`about ${fl.perSecond} flashes in one second near ${fl.at} s: more than three can harm people with photosensitive epilepsy. Make cuts between dark and white less frequent there, or bring their brightness closer, before publishing`].filter(Boolean).join(' · ')
     return{files:[rel(q)],...r,file:undefined,flashes:fl.perSecond,...(warning?{warning}:{}),mb:+mb.toFixed(1),mbps:+(mb*8/r.seconds).toFixed(1),...(mb*8/r.seconds>25?{note:'more than 25 Mbps: social networks will compress it a lot; bigger or fewer marks help'}:{})}}
   const T={t:time,T:time};switch(as){case'clean':{const [W,H]=d.size||[1080,1350],vw={draft:1080,standard:2160,max:4320}[quality]||2160,vh=Math.round(vw*H/W),pic=await paint(d,{cols:vw,rows:vh,aa:3,time:T,base,onProgress:v=>onProgress(v*.95)}),q=F('-clean.png');fs.writeFileSync(q,toCanvas(pic,{fine:true}).toBuffer('image/png'));return{files:[rel(q)],width:vw,height:vh}}case'image':{const [W,H]=d.size||[1080,1350],[long0]=QUALITY[quality]||QUALITY.standard,k=long0/1080,m={...d.marks,...(paper?{paper}:{})},[cw,ch]=cellOf(m),sub=m.marks==='strokes'?1:2;const vw=1080,vh=Math.round(1080*H/W);if(quality==='draft'){const pic=await paint(d,{cols:vw,rows:vh,aa:4,time:T,base});const q=F('-draft.png');fs.writeFileSync(q,toCanvas(pic).toBuffer('image/png'));return{files:[rel(q)],width:vw,height:vh}}
@@ -130,9 +287,43 @@ export async function letters(p,f,{across=720,cell,marks,paper,text,font,align,n
 export async function morph(p,ns,o={}){const S=ns.map(n=>load(p,n)),out=path.join(need(p),'out');if(S.some(s=>s.shots))throw new Error('only scenes can become a web element');const e=await X.element(S,{count:Math.min(60000,o.count||20000),base:need(p)}),n=ns.join('-').slice(0,60),a=path.join(out,n+'.visions'),b=path.join(out,n+'.html');fs.mkdirSync(out,{recursive:true});fs.writeFileSync(a,e);fs.writeFileSync(b,X.webPage(e,{title:n,...(o.attributes?{attributes:o.attributes}:{})}));fs.copyFileSync(X.PLAYER,path.join(out,'visions-player.js'));return{files:[`out/${n}.visions`,`out/${n}.html`,'out/visions-player.js'],kb:Math.round(e.length/1024),use:`<visions-shape src="${n}.visions" play="scroll" alt="describe it here"></visions-shape>`}}
 // ---- long work: a separate process, one at a time, progress on disk
 const jobs=()=>{const d=path.join(HOME,'.jobs');fs.mkdirSync(d,{recursive:true});return d},alive=pid=>{try{process.kill(pid,0);return true}catch{return false}}
-export function job(id){const f=path.join(jobs(),ok(id)+'.json');if(!fs.existsSync(f))throw new Error(`job "${id}" does not exist`);const j=JSON.parse(fs.readFileSync(f,'utf8'));if(j.state==='running'&&!alive(j.pid)){j.state='failed';j.error='the process stopped'}return j}
+export function job(id){const f=path.join(jobs(),ok(id)+'.json');if(!fs.existsSync(f))throw new Error(`job "${id}" does not exist`);const j=JSON.parse(fs.readFileSync(f,'utf8'));if(j.state==='running'&&!alive(j.pid)){j.state='failed';j.error='the process stopped'}
+if(j.kind==='solids'&&j.state==='running'&&fs.existsSync(f+'.cancel'))j.state='stopping'
+return j}
 export const allJobs=()=>fs.readdirSync(jobs()).filter(f=>f.endsWith('.json')).map(f=>job(f.slice(0,-5))).sort((a,b)=>b.started-a.started).slice(0,12)
-export function start(p,n,o){load(p,n);const b=allJobs().find(j=>j.state==='running');if(b)throw new Error(`"${b.project}/${b.name}" is still rendering (${Math.round(b.progress*100)}%, job ${b.id}): wait or stop it first`);const id='j'+Date.now().toString(36),f=path.join(jobs(),id+'.json');fs.writeFileSync(f,JSON.stringify({id,project:p,name:n,options:o,state:'running',progress:0,started:Date.now(),pid:process.pid}));const c=spawn(process.execPath,[fileURLToPath(new URL('../visions.js',import.meta.url)),'--job',f],{detached:true,stdio:'ignore',env:{...process.env,VISIONS_HOME:HOME}});const j=JSON.parse(fs.readFileSync(f,'utf8'));j.pid=c.pid;fs.writeFileSync(f,JSON.stringify(j));c.unref();return j}
-export function stop(id){const j=job(id);if(j.state!=='running')return j;try{process.kill(-j.pid,'SIGTERM')}catch{try{process.kill(j.pid,'SIGTERM')}catch{}}j.state='stopped';fs.writeFileSync(path.join(jobs(),id+'.json'),JSON.stringify(j));return j}
-export async function runJob(f){const j=JSON.parse(fs.readFileSync(f,'utf8'));j.pid=process.pid;let last=0;const put=()=>{const t=f+'.tmp';fs.writeFileSync(t,JSON.stringify(j));fs.renameSync(t,f)};put();try{j.result=await withHeavyJob('render '+j.project,()=>output(j.project,j.name,{...j.options,onProgress:v=>{j.progress=+v.toFixed(3);if(Date.now()-last>700){last=Date.now();put()}}}),{timeoutMs:600000});j.state='done';j.progress=1}catch(e){j.state='failed';j.error=e.message}j.finished=Date.now();put()}
+export function start(p,n,o){load(p,n);return launchJob(p,n,o)}
+export function startSolidJob(p,n,o){need(p);ok(n);return launchJob(p,n,o,'solids')}
+function launchJob(p,n,o,kind){const b=allJobs().find(j=>j.state==='running'||j.state==='stopping');if(b)throw new Error(`"${b.project}/${b.name}" is still rendering (${Math.round(b.progress*100)}%, job ${b.id}): wait or stop it first`);
+ const id='j'+Date.now().toString(36)+randomUUID().replaceAll('-',''),f=path.join(jobs(),id+'.json')
+ const j={id,project:p,name:n,options:o,kind,state:'running',progress:0,started:Date.now()}
+ // Never publish the parent PID or overwrite a status already advanced by a worker.
+ const c=spawn(process.execPath,[fileURLToPath(new URL('../visions.js',import.meta.url)),'--job',f],
+  {detached:true,stdio:'ignore',env:{...process.env,VISIONS_HOME:HOME,ROCCIA_PENDING_JOB:id}})
+ c.once('error',()=>{})
+ if(!c.pid)throw Error('Could not launch render worker')
+ c.unref()
+ j.pid=c.pid
+ const temp=f+'.start'
+ fs.writeFileSync(temp,JSON.stringify(j),{flag:'wx',mode:0o600})
+ try{fs.linkSync(temp,f)}finally{fs.unlinkSync(temp)}
+ return j
+}
+export function stop(id){const j=job(id);if(j.state!=='running')return j
+if(j.kind==='solids'){
+  // Keep the worker in charge of the lock and final publication.
+  const marker=path.join(jobs(),id+'.json.cancel')
+  try{fs.writeFileSync(marker,'',{flag:'wx',mode:0o600})}catch(e){if(e.code!=='EEXIST')throw e}
+  return job(id)
+}
+try{process.kill(-j.pid,'SIGTERM')}catch{try{process.kill(j.pid,'SIGTERM')}catch{}}j.state='stopped';fs.writeFileSync(path.join(jobs(),id+'.json'),JSON.stringify(j));return j}
+export async function runJob(f){
+ const pending=process.env.ROCCIA_PENDING_JOB
+ if(pending){
+  for(let i=0;i<200&&!fs.existsSync(f);i++)await new Promise(r=>setTimeout(r,25))
+ }
+ const j=JSON.parse(fs.readFileSync(f,'utf8'))
+ if(pending&&(j.id!==pending||j.pid!==process.pid||j.state!=='running'))return
+
+if(j.kind==='solids')return (await import('./solids/worker.js')).work(f)
+j.pid=process.pid;let last=0;const put=()=>{const t=f+'.tmp';fs.writeFileSync(t,JSON.stringify(j));fs.renameSync(t,f)};put();try{j.result=await withHeavyJob('render '+j.project,()=>output(j.project,j.name,{...j.options,onProgress:v=>{j.progress=+v.toFixed(3);if(Date.now()-last>700){last=Date.now();put()}}}),{timeoutMs:600000});j.state='done';j.progress=1}catch(e){j.state='failed';j.error=e.message}j.finished=Date.now();put()}
 export{SHAPES,PRESETS,LIGHTS}

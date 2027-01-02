@@ -21,6 +21,11 @@ try{
   assert.doesNotMatch(f,/^models\/|(^|\/)(?:projects|archivio|Ricerca|node_modules|\.cache|\.git|\.env)(?:\/|$)|\.(?:mov|mp[34]|wav|flac|task|performance\.json|detail\.json|expression\.json)$/i,'Unexpected private or generated file '+f)
  }
  for(const f of files)assert.doesNotMatch(f,/^(?:tests|scripts|docs)\/|(?:^|\/)(?:test-[^/]*|bench-[^/]*|[^/]*\.test)\.js$/,'Development file in the package '+f)
+ for(const file of ['engine/machine/simulate.js','engine/machine/runtime.js','engine/machine/network.js',
+  'engine/machine/build-video.js','engine/machine/gear-cloud.js','engine/machine/studies.js','engine/machine/gem.js',
+  'examples/machine-lab.js','guides/machine-sim.md','guides/machine-lab.md',
+  'engine/machine/damage.js','engine/machine/deform.js','engine/machine/gear-source.js',...['build','circuit','crank','field','flywheel','pair','coupledField','rupture'].map(id=>'examples/machine-'+id+'.json')])
+   assert.ok(files.has(file),'Missing '+file)
  for(const file of ['engine/core/slope-ride.js','engine/slope-catalog.js','guides/pose-path.md','examples/guided-trail.js'])
    assert.ok(files.has(file),'Missing '+file)
  const app=path.join(tmp,'package')
@@ -28,6 +33,11 @@ try{
  // The React bundler resolves dependencies relative to the installed package.
  fs.symlinkSync(path.join(root,'node_modules'),path.join(app,'node_modules'),process.platform==='win32'?'junction':'dir')
  const pkg=JSON.parse(fs.readFileSync(path.join(app,'package.json')))
+ const lock=JSON.parse(fs.readFileSync(path.join(root,'package-lock.json')))
+ for(const version of [lock.version,lock.packages[''].version,bundle.version])assert.equal(version,pkg.version)
+ for(const mod of ['preflight','inventory','library','particle-layer','dielectric','soundtrack','update-cli'])
+   assert(files.has('engine/solids/'+mod+'.js'),mod)
+ assert(files.has('guides/vision-one.md'))
  assert.equal(pkg.private,true)
  assert.equal(pkg.license,'Apache-2.0')
  assert.ok(files.has('LICENSE'),'Missing Apache 2.0 license')
@@ -44,6 +54,14 @@ try{
  for(const file of ['mcp/realtime.js','engine/realtime/contacts.js','engine/realtime/face.js','live/room.html',
     'guides/realtime.md','live/room-cli.js','live/room.js','live/inputs.js','live/mask.js','live/sampler.js','live/realtime-server.js'])
    assert.ok(files.has(file),'Missing '+file)
+ for(const file of ['Apri Monitor Vision.command','live/monitor-cli.js','guides/monitor.md','mcp/monitor.js','mcp/monitor-app.js',
+    ...'audio catalog example points retouch sequence server store'.split(' ').map(n=>'engine/monitor/'+n+'.js'),
+    ...'index.html style.css audio.js cloud.js device.js discover.js example.js monitor.js player.js stage.js transport.js'.split(' ').map(n=>'live/monitor/'+n),
+    ...'OFL.md anton.woff2 manrope.woff2 mono.woff2'.split(' ').map(n=>'engine/fonts/'+n)])
+   assert.ok(files.has(file),'Missing '+file)
+ for(const file of ['mcp/solids.js','engine/draft-worker.js','engine/solids/index.js','engine/solids/camera-check.js',
+   'engine/solids/mp4-check.js','engine/solids/comparison.js','engine/solids/detail.js','engine/solids/edit.js','engine/solids/difference.js','engine/solids/exposure-meter.js','engine/solids/frame-count.js','engine/solids/sweep.js','engine/solids/bindings.js','engine/solids/extensions.js','engine/solids/worker.js','engine/toolkit/index.js',
+   'examples/solid-orbit.json','examples/solid-bottle.json','guides/solids.md','guides/toolkit.md'])assert.ok(files.has(file),'Missing '+file)
  const call=(name,args)=>['tools/call',{name,arguments:args}]
  const requests=[['initialize',{protocolVersion:'2025-11-25',capabilities:{},clientInfo:{name:'local-test',version:'1'}}],
   ['tools/list',{}],['resources/list',{}],call('guide',{topic:'start'}),call('project',{}),
@@ -51,6 +69,9 @@ try{
   call('guide',{topic:'banco'}),call('prospettiva',{points:[[0,0,0],[20,10,0]],edges:[[0,1]],side:128})]
  requests.push(call('realtime',{do:'simulate',zones:[{id:'pad',shape:'circle',x:.5,y:.5,r:.1}],
   samples:[.2,.8].map((x,i)=>({t:i*.1,points:[{id:'index',x,y:.5}]}))}))
+ requests.push(call('solid_studio',{op:'validate',example:'orbit'}),call('vision_toolkit',{}),
+  call('solid_studio',{op:'preflight',scene:{size:[64,48],materials:{glass:{transmission:1}},objects:[{id:'ball',material:'glass'}]}}),
+  call('guide',{topic:'vision-one'}))
  // The normal check includes a drawn perspective. On a shared machine
  // keep the package and server checks, substituting a small CPU-only call.
  if(noRender)requests[12]=call('particle_catalog',{rigid:{seconds:.12,hz:100,bodies:[
@@ -69,6 +90,9 @@ try{
  }
  const [init,{tools},{resources},start,folder,brief,refs,worlds,{prompts},particleGuide,book]=replies.map(x=>x.result)
  assert.equal(init.serverInfo.version,pkg.version)
+ assert.equal(JSON.parse(replies[15].result.content[0].text).length,9)
+ assert.equal(JSON.parse(replies[16].result.content[0].text).photo.memory.plannedBackend,'cpu')
+ assert.match(replies[17].result.content[0].text,/solid_studio/)
  assert.equal(JSON.parse(replies[13].result.content[0].text).hits,1)
  assert.match(replies[11].result.content[0].text,/pennino_edit/)
  if(noRender)assert.equal(JSON.parse(replies[12].result.content[0].text).breaks.length,1)
@@ -78,11 +102,14 @@ try{
  const compact=JSON.parse(ai).result.tools.map(t=>t.name)
  for(const name of ['vision_help','vision_run','vision_get'])assert.ok(compact.includes(name),'Missing '+name)
  const inventory=new Set(tools.map(t=>t.name))
+ assert.ok(inventory.has('monitor'))
  assert.ok(inventory.has('design_3d'))
  for(const name of ['particle_catalog','particle_video'])assert.ok(tools.find(t=>t.name===name).inputSchema.properties.rigid)
  assert.ok(tools.find(t=>t.name==='particles').inputSchema.properties.partition)
  assert.equal(inventory.size,tools.length)
- for(const name of 'seat_check sweep_check site_section motion_phrase profile_path visual_score particle_pack vision_preview studio_take motion_rig scene_set av_edit av_score prospettiva pennino_edit vision_bozza vision_lod studio_plan studio_probe blender_shot face_curves impact rig_pair quality delivery guide particles particle_video particle_catalog geometry trace_outline terrain_mesh branch_growth solve_chain cue_sheet shot_check lettering study face performance expression references parts anatomy project write patch read sketch look sheet check compare versions asset watch letters song music worlds morph render live realtime job'.split(' '))assert.ok(inventory.has(name),name)
+ const circuit=JSON.parse(execFileSync(process.execPath,['visions.js','machine','examples/machine-circuit.json'],{cwd:app,env,encoding:'utf8'}))
+ assert.ok(Math.abs(circuit.final.actuator.position-.01)<1e-10,'Unexpected actuator stroke in installed package')
+ for(const name of 'machine_sim seat_check sweep_check site_section motion_phrase profile_path visual_score particle_pack vision_preview studio_take motion_rig scene_set av_edit av_score prospettiva pennino_edit vision_bozza vision_lod studio_plan studio_probe blender_shot face_curves impact rig_pair quality delivery guide particles particle_video particle_catalog geometry trace_outline terrain_mesh branch_growth solve_chain cue_sheet shot_check lettering study face performance expression references parts anatomy project write patch read sketch look sheet check compare versions asset watch letters song music worlds morph render live realtime job'.split(' '))assert.ok(inventory.has(name),name)
  assert.ok(tools.find(t=>t.name==='performance').inputSchema.properties.detail)
  assert.ok(start.content[0].text.includes('Start'))
  assert.match(start.content[0].text,/particle_video/)

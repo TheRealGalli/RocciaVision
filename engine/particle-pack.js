@@ -66,11 +66,11 @@ export function readParticlePack(file,count){
 
 // As with visitParticlePack, the callback borrows a reusable block and
 // must wait for successful return before publishing the measurements.
-export function measureParticlePack(file,visit=()=>{}){
+export function measureParticlePack(file,visit=()=>{},{includeIdentity=false}={}){
   if(typeof visit!=='function')throw Error('RVP: invalid visitor')
   const stats=measurements()
   const {identity,...meta}=readPayload(file,undefined,{stats,sink:visit})
-  return {parts:stats.parts,bounds:{min:stats.min,max:stats.max},...meta}
+  return {parts:stats.parts,bounds:{min:stats.min,max:stats.max},...meta,...(includeIdentity?{identity}:{})}
 }
 
 // Renderer only. Fill an exact range in the unpublished model buffer or

@@ -13,6 +13,7 @@ graphics chip, run it with nothing heavy open. On a computer with 8 GB of memory
 | Folder | What it checks |
 |---|---|
 | `core` | Scenes, formulas, the engine of the films, songs, web pictures, 3D models, references |
+| `machine` | Drives, RLC circuits, fields, particles, assemblies and native playback |
 | `shape` | Parts that must fit, bends, profiles, sections and phrases of motion |
 | `particles` | Point clouds, matter, worlds, cameras and import of models |
 | `pennino` | Hand drawing and perspective |

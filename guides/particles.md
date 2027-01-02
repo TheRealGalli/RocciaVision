@@ -282,6 +282,8 @@ La camera accetta orbit, dolly, crane, dive, locked, vertigo e loop. In `motion`
 
 ## Progettazione e simulazione
 
+Con [machine_sim](machine-sim.md) puoi provare un motore e la sua trasmissione, misurare campi e traiettorie, collegare un circuito RLC a un attuatore lineare o preparare il montaggio a fasi di un modello. La ricetta restituisce dati e tracce native senza avviare un render.
+
 Con [design_3d](design-3d.md) controlla misure e vincoli e usa `source:{design:...}` in `particles` o `particle_video`. Per simulare il movimento di scatole e sfere dal progetto verificato usa `rigid.design`.
 
 Per calcolare una caduta una volta sola e conservarla attraverso le camere, usa [rigid](granular.md#un-solo-calcolo-per-le-camere) in `particle_catalog` e poi in `particle_video`. `fracture` dentro `rigid` separa i pezzi al superamento della soglia. Con [rigid.reduce](granular.md#ridurre-i-campioni-delle-pose) puoi ridurre le pose entro tolleranze esplicite dopo la simulazione. Con `particles.partition` assegni le celle a una nuova copia di un RVP esistente. Per frammenti di dimensioni diverse specifica gli stessi [tagli non uniformi](granular.md#tagli-non-uniformi) in `partition.cuts` e `rigid.fracture.cuts`.

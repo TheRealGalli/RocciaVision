@@ -5,7 +5,34 @@ import {withHeavyJob} from './engine/heavy.js'
 import {studioTools,runStudio} from './mcp/studio-tools.js'
 const [cmd,...rest]=process.argv.slice(2),o={},a=[];for(let i=0;i<rest.length;i++){if(rest[i].startsWith('--')){const k=rest[i].slice(2),v=rest[i+1]===undefined||rest[i+1].startsWith('--')?true:rest[++i];o[k]=v===true?true:/^[\d.,[\]\s-]+$/.test(v)&&v.includes(',')?JSON.parse(v.startsWith('[')?v:`[${v}]`):isNaN(v)?v:+v}else a.push(rest[i])}
 const show=(c,p,n)=>{const f=path.join(P.dir(p),'out',n);fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,P.jpeg(c,{kb:900,long:2000}));console.log(f)},log=v=>console.log(typeof v==='string'?v:JSON.stringify(v,null,1))
+function requestFile(file){
+  if(a.length!==1||Object.keys(o).length||!fs.statSync(file).isFile()||fs.statSync(file).size>8388608)
+    throw Error('node visions.js '+cmd+' <request.json> (8 MiB max)')
+  return JSON.parse(fs.readFileSync(file,'utf8'))
+}
 const C={
+  async solid(file){
+    const {solid}=await import('./engine/solids/index.js')
+    const controller=new AbortController()
+    const stop=()=>controller.abort()
+    process.once('SIGINT',stop)
+    try{
+      const data=await solid(requestFile(file),{signal:controller.signal})
+      if(data.canvas){
+        const {canvas,...meta}=data
+        log({...meta,png:canvas.toDataURL('image/png')})
+      }else log(data)
+    }finally{process.off('SIGINT',stop)}
+  },
+  async toolkit(file){
+    const {toolkit}=await import('./engine/toolkit/index.js')
+    log(await toolkit(requestFile(file)))
+  },
+  async machine(file){
+    if(a.length!==1||Object.keys(o).length)throw Error('node visions.js machine <recipe.json>')
+    const {simulateMachine}=await import('./engine/machine/simulate.js')
+    log(JSON.stringify(simulateMachine(JSON.parse(fs.readFileSync(file,'utf8')))))
+  },
   async rigid(file){
     if(a.length!==1||Object.keys(o).some(k=>!['motion','compact'].includes(k)||o[k]!==true)||o.compact&&!o.motion)
       throw Error('node visions.js rigid <recipe.json> [--motion [--compact]]')
@@ -68,9 +95,12 @@ try{if(process.argv[2]==='--job')await P.runJob(process.argv[3]);else if(Object.
 }else if(cmd==='studio')await (await import('./engine/regia.js')).launch(P,o)
 else if(['render','blender'].includes(cmd))await withHeavyJob(cmd,()=>C[cmd](...a))
 else if(Object.hasOwn(C,cmd))await C[cmd](...a);else log(`Roccia Visions
+  solid request.json      solids, photos, motion and RVP (guide solids)
+  toolkit request.json    local planning and checks (guide toolkit)
   node visions.js studio --open                regia locale, solo su questo computer
   node visions.js studio_take|scene_set|motion_rig|av_score|av_edit|particle_pack|vision_preview|visual_score <project> <file.json>
 
+  node visions.js machine <recipe.json>  SI simulation, fields or particle_video poses
   node visions.js rigid <recipe.json> [--motion [--compact]]  contacts or portable poses
   node visions.js granular <recipe.json>        offline 3D grains, poses and sound events
   node visions.js pennino <project> <new-name> <recipe.pen.json>

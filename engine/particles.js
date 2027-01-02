@@ -1,3 +1,4 @@
+import {gearSource} from './machine/gear-source.js'
 import {validateDesignSource} from './design-3d.js'
 import {materialContact} from './particle-contact.js'
 import {recognitionCollector} from './particle-recognition.js'
@@ -253,6 +254,9 @@ function source(base,v,count){
    const file=inside(base,/\.[a-z0-9]+$/i.test(v)?v:v+'.json','particles')
    if(!/\.(glb|obj|stl|ply|rvp|json)$/i.test(file)||!fs.existsSync(file)||!fs.statSync(file).isFile())
      throw Error('Use an existing project scene, .glb, .obj, .stl, .ply, .geo.json or .rvp: '+v)
+ }else if(v?.gears!==undefined){
+   if(count!==undefined&&count>1e6)throw Error('gears: max count 1000000')
+   gearSource(v,100)
  }else if(v?.design!==undefined){
    validateDesignSource(v,count)
  }else if(v?.rigidBodies!==undefined){
@@ -289,7 +293,7 @@ export async function particles(home,base,a,{vars,signals=[],overrides={},traceC
  const drawingInfo={},creature=a.source?.creature
  const prepare=(item,report)=>prepareFigure(prepareCreature(prepareStrokeLayers(prepareTrace(item,traceContext,report),report)))
  a=prepare(a,drawingInfo)
- const {name,count,time,source:src,target,material=src?.strokes||street?'line':'original',effect=target!==undefined?'morph':material==='line'||src?.design||src?.rigidBodies||a.set?.assembly!==undefined||a.set?.assemble!==undefined?'still':'resonance',
+ const {name,count,time,source:src,target,material=src?.strokes||street?'line':'original',effect=target!==undefined?'morph':material==='line'||src?.design||src?.gears||src?.rigidBodies||a.set?.assembly!==undefined||a.set?.assemble!==undefined?'still':'resonance',
   mark=src?.disc?'letters':'pixel',camera,motion,environment,share=.28,set={},ambient={},layers:extras=[],background}=a
  const book=catalog(home)
  let act={marks:select(book,'mark',mark)}
@@ -401,7 +405,7 @@ export async function particles(home,base,a,{vars,signals=[],overrides={},traceC
  for(const layer of layers)if(layer.name==='model'){
    if(layer.set.midPose!==undefined)source(base,layer.set.midPose,layer.set.count)
    for(const spec of [layer.set.scene,layer.set.target]){
-     if(!spec||typeof spec!=='object'||spec.objects||spec.design!==undefined)continue
+     if(!spec||typeof spec!=='object'||spec.objects||spec.gears!==undefined||spec.design!==undefined)continue
      const {cloud}=await import('./cloud.js')
      await cloud(spec,100,{base,cache:false})
    }

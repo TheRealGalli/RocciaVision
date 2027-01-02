@@ -154,7 +154,7 @@ export async function inspectCompression(file,refs,{signal,onProgress}={}){
   }
 }
 
-export async function renderInstagram(out,{W,H,fps,frames,pixels,audio=[],copyAAC=false,onProgress,signal}){
+export async function renderInstagram(out,{W,H,fps,frames,pixels,onPixels,audio=[],copyAAC=false,onProgress,signal}){
   isReel({W,H,fps,frames},{instagram:true})
   const count=Math.round(frames*30/fps),seconds=count/30
   signal?.throwIfAborted()
@@ -176,6 +176,7 @@ export async function renderInstagram(out,{W,H,fps,frames,pixels,audio=[],copyAA
       for(let i=0;i<count;i++){
         signal?.throwIfAborted()
         const rgba=await pixels(i/30,i)
+        onPixels?.(i+1,rgba,W,H)
         sample(rgba,refs)
         // Canvas / GPU storage can be reused as soon as the next frame is requested.
         yield Buffer.from(rgba)

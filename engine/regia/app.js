@@ -20,6 +20,26 @@ async function request(url,body){
  if(!res.ok)throw Error(result.error||'Sessione terminata. Riapri Roccia Vision.')
  return result
 }
+field('review').onclick=async()=>{
+ // Reserve the new tab while the user gesture is active. Keep unsaved cuts
+ // in Regia, and never send local filenames or upload a selected model.
+ const tab=window.open('about:blank','_blank')
+ if(tab)tab.opener=null
+ field('review').disabled=true
+ audio.pause();video.pause()
+ try{
+  const target=active?{project:active.project,[active.kind==='edit'?'edit':'work']:active.name}:{}
+  const {url}=await request('monitor',target)
+  if(tab&&!tab.closed)tab.location.replace(url)
+  else{
+   message('Il browser ha bloccato la nuova scheda. ')
+   const link=el('a','Apri Monitor ↗')
+   Object.assign(link,{href:url,target:'_blank',rel:'noopener noreferrer'})
+   msg.append(link)
+  }
+ }catch(e){tab?.close();message(e.message,true)}
+ finally{field('review').disabled=false}
+}
 function button(label,fn){
  const b=el('button',label);b.type='button';b.onclick=fn;return b
 }
@@ -97,6 +117,13 @@ function formPreset(){
 function preview(url,film=false){
  audio.pause()
  video.pause()
+ if(!url){
+  image.hidden=video.hidden=true
+  image.removeAttribute('src');video.removeAttribute('src');video.removeAttribute('poster')
+  field('blank').textContent=active?.missing||'Crea il primo provino'
+  field('blank').hidden=false
+  return
+ }
  field('blank').hidden=true
  image.hidden=film;video.hidden=!film
  if(film){
@@ -112,17 +139,21 @@ function show(t){
   const b=button(label,()=>preview(url,isFilm));b.dataset.url=url;return b
  }
  field('title').textContent=t.name.charAt(0).toUpperCase()+t.name.slice(1)
- field('spec').textContent=t.size.join(' × ')+'   /   '+t.fps+' fps   /   '+t.frames+' f'+(t.count?'   /   '+t.count.toLocaleString('it-IT')+' punti':'')
- field('inspect').textContent=t.delivery==='pass'?'MP4 VERIFICATO':t.kind==='edit'?'MONTAGGIO':t.quality==='pass'?'REGIA VERIFICATA':'DA RIVEDERE'
+ field('spec').textContent=t.kind==='recipe'?'Solo ricetta':t.size.join(' × ')+'   /   '+t.fps+' fps   /   '+t.frames+' f'+(t.count?'   /   '+t.count.toLocaleString('it-IT')+' punti':'')
+ field('inspect').textContent=t.missing?'FILE MANCANTI':t.delivery==='pass'?'MP4 VERIFICATO':t.kind==='edit'?'MONTAGGIO':t.quality==='pass'?'REGIA VERIFICATA':'DA RIVEDERE'
  field('buttons').replaceChildren()
  field('passes').replaceChildren()
  if(t.video)field('buttons').append(choice('Video',t.video,true))
  if(t.sheet&&t.kind!=='edit')field('buttons').append(choice('Provino',t.sheet))
  for(const p of t.passes||[])field('passes').append(choice(p.title,p.url))
- preview(t.video||t.sheet,!!t.video)
+ preview(t.video||t.sheet||t.poster,!!t.video)
  field('files').replaceChildren()
  download('MP4',t.video);download('Master',t.master);download('Verifica',t.review);download(t.kind==='edit'?'Copertina':'Tavola',t.sheet);download('Ricetta',t.recipe);download('Controlli',t.report);download('Blender',t.blend);download('Riferimenti AI',t.kit)
- if(t.kind==='edit')formPreset()
+ if(t.kind==='recipe'){
+  field('song').value=''
+  field('start').value=0
+  formPreset();sync()
+ }else if(t.kind==='edit')formPreset()
  if(t.clockEdit&&!t.clock){
   const c=t.clockEdit
   field('song').value=data.songs.find(s=>s.project===t.project&&s.file===c.music?.file)?.id||''
@@ -145,7 +176,7 @@ function show(t){
   field('light').value=t.shot?.light?.exposure??(t.kind==='set'?1.15:1.05)
   sync(t.clock.source)
  }
- if(t.note)message(t.note,t.kind!=='edit')
+ if(t.missing||t.note)message([t.missing,t.note].filter(Boolean).join(' '),!!t.missing||t.kind!=='edit')
  for(const b of field('list').children)b.classList.toggle('selected',b.dataset.id===t.project+'/'+t.name)
 }
 function sync(preferred){
@@ -235,11 +266,18 @@ async function load(focus){
   const b=button('',()=>{message('');show(t)})
   b.dataset.id=t.project+'/'+t.name
   if(t.sheet){const i=el('img');i.src=t.sheet;i.alt='';i.loading='lazy';b.append(i)}
-  b.append(el('span',t.name+'   ·   '+(t.kind==='edit'?'Montaggio':t.video?'MP4':'Provino')))
+  b.classList.toggle('incomplete',!!t.missing)
+  b.append(el('span',t.name+'   ·   '+(t.missing?(t.kind==='edit'?'Montaggio incompleto':'Ricetta disponibile'):t.kind==='edit'?'Montaggio':t.video?'MP4':'Provino')))
   return b
  }))
  const target=focus||active
  const current=data.takes.find(t=>t.name===target?.name&&t.project===target?.project)||data.takes.find(t=>t.video&&t.kind!=='edit')||data.takes[0]
+ if(!current&&active){
+  active=null
+  for(const id of ['buttons','passes','spec','inspect','files'])field(id).replaceChildren()
+  field('title').textContent='Monitor'
+  preview()
+ }
  if(!active&&current||focus?.name)show(current)
  else if(!current||focus?.imported){
   field('song').value=data.songs.find(x=>x.project===focus?.project)?.id||before||data.songs[0]?.id||''

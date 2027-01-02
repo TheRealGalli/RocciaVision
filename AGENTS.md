@@ -1,5 +1,7 @@
 # For AI agents: install and use Roccia Vision
 
+Read guides/vision-one.md for the 1.0 workflow. Use vision_toolkit in the existing server. Start with solid_studio inventory for existing solids, preflight before expensive exports, then use a pinned request only after reviewing warnings. Keep user projects, extensions and backups local.
+
 The user gave you this repository so you can build shapes, 3D models, pictures, films and elements for websites with
 them, and use shapes to design (architecture, jewellery, objects) and to study. Do the setup yourself, briefly, in the user's language. Ask only where marked **(ask)**.
 
@@ -131,3 +133,7 @@ folders. Before a delivery run `npm run check:package`: it installs the package 
 ## Real-time interactions
 
 Use `realtime` with `do:"simulate"` to test contacts numerically, or `do:"open"` for a local room. Read [the guide](guides/realtime.md). The user starts the camera or selects a file in the page. Use `do:"check"` for tracking availability and `do:"close"` when finished. Ask before downloading the optional models. Keep session URLs and recordings private.
+
+## Reusable local scenes
+
+Use the standard MCP server and read guides toolkit and solids. Ask vision_toolkit for an area example before constructing a new workflow. For analytic surfaces or a product photo, inspect and preview with solid_studio, then save an explicit revision. Export model for RVP, inspect numeric part IDs with particle_catalog and compose scored particle work with particle_video. For variants, use solid_studio op extensions with compact true to discover local templates. Inspect one ID with op extensions and extension. If a useful scene needs reusable controls, use op template on the chosen revision with explicit bindings. Read guide solids-extensions for the full example. Check sampling warnings at final resolution before a long film. Keep reusable methods local. Do not start a parallel renderer for an effect the installed tools already support.

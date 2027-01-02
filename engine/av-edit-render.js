@@ -1,6 +1,8 @@
 // Closed, intra-only H.264 frames make every cached interval independently
 // editable. The final assembly only copies packets, including at a partial cut.
 import fs from 'node:fs'
+import {checkpoint} from './studio-preview.js'
+import {loadImage} from '@napi-rs/canvas'
 import path from 'node:path'
 import {rendererSignature,editCache} from './av-edit-cache.js'
 import {openVideo} from './video.js'
@@ -28,7 +30,7 @@ async function verify(file,n,{fps,size:[w,h]},audio=false){
  return {frames:+v.nb_frames,videoSeconds:+v.duration,...(a?{audioSeconds:+a.duration,audioCodec:a.codec_name}:{})}
 }
 
-async function encode(file,source,a,b,plan,getStage,root){
+async function encode(file,source,a,b,plan,getStage,root,live){
  const {fps,size:[w,h]}=plan,{item:s}=source
  const finish=['-an','-map_metadata','-1','-frames:v',String(b-a),'-pix_fmt','yuv420p',
   '-c:v','libx264','-preset','veryfast','-threads','2','-g','1','-qp','16',
@@ -51,6 +53,7 @@ async function encode(file,source,a,b,plan,getStage,root){
      const t=s.start+i/fps
      const bytes=stage.pixels?await stage.pixels(t):(await stage.frame(t)).data()
      check(bytes.byteLength===w*h*4,'formato del fotogramma Vision non valido')
+     live?.show(s.from+i-plan.range[0]+1,bytes,w,h)
      await push(bytes)
     }
    })
@@ -90,9 +93,20 @@ async function shotPieces(source,a,b,env){
     }
     plan.cache.reusedFrames+=n
    }else{
-    await encode(out,source,cursor,end,plan,getStage,root)
+    await encode(out,source,cursor,end,plan,getStage,root,env.live)
     await cache.add(key,cursor,end,out)
     plan.cache.renderedFrames+=n
+   }
+   // Reused and imported clips bypass the Vision pixel stream. Sample
+   // the last completed frame directly from the verified intra-only chunk.
+   const frame=s.from+end-plan.range[0]
+   if((hit||s.clip)&&env.live?.due(frame)){
+    const jpg=path.join(work,name+'.jpg')
+    try{
+     await ff([...input,'-ss',String((n-1)/plan.fps),'-i',out,'-frames:v','1',
+      '-vf','scale=768:768:force_original_aspect_ratio=decrease','-q:v','2',jpg])
+     env.live.show(frame,await loadImage(fs.readFileSync(jpg)))
+    }catch{} // A missed still must not prevent a verified edit from publishing.
    }
    env.parts.push({name,from:s.from+cursor,frames:n,key,reused:!!hit})
    cursor=end
@@ -171,6 +185,9 @@ async function publishEdit(root,recipe,plan,prepared,audio){
  const out=directory(root,'out'),base=directory(out,'av-edit'),dest=path.join(base,plan.name)
  check(!fs.existsSync(dest),'nome già usato, scegliere un altro name')
  const work=fs.mkdtempSync(path.join(out,'.av-work-'))
+ const live=plan.mode==='remotion'?null:checkpoint(root,plan.name,{
+  frames:plan.range[1]-plan.range[0],fps:plan.fps,final:'out/av-edit/'+plan.name+'/edit.mp4'
+ })
  try{
   const product=directory(work,'result')
   const [a,b]=plan.range
@@ -194,7 +211,7 @@ async function publishEdit(root,recipe,plan,prepared,audio){
    }
    return hashes.get(file)
   }
-  const env={root,work,plan,engine,cache,hash,parts:[]}
+  const env={root,work,plan,engine,cache,hash,live,parts:[]}
   for(const file of [plan.music.file,plan.music.timing,...plan.timeline.filter(s=>s.work).map(s=>s.work+'.json')].filter(Boolean))
    await hash(file)
   plan.cache={renderedFrames:0,reusedFrames:0}
@@ -222,6 +239,8 @@ async function publishEdit(root,recipe,plan,prepared,audio){
   // Exclusive mkdir also rejects a dangling symlink or another concurrent writer.
   fs.mkdirSync(dest)
   for(const entry of fs.readdirSync(product))fs.renameSync(path.join(product,entry),path.join(dest,entry))
+  live?.finish(true)
   return plan
- }finally{fs.rmSync(work,{force:true,recursive:true})}
+ }catch(error){live?.finish(false);throw error}
+ finally{fs.rmSync(work,{force:true,recursive:true})}
 }

@@ -6,6 +6,8 @@ Per lavorare con Claude o con un altro client MCP avvia `node mcp/director.js` d
 
 Per un client che richiede comando e argomenti separati usa come comando il percorso di Node e come unico argomento il percorso assoluto di `mcp/director.js`. Il programma comunica via stdio. Per impostare una libreria distinta indica una cartella in `VISIONS_HOME`. Nessun servizio di generazione esterno è necessario al motore. Se colleghi un modello remoto, il suo client può inoltrargli richieste, risposte e tavole.
 
+Per scegliere gli stacchi insieme all’autore apri il [Monitor](monitor.md) con `node live/monitor-cli.js --open` o usa `monitor` su `node mcp/server.js`. Controlla la revisione della bozza e verifica con `do:"plan"` prima di passare la ricetta a [av_edit](av-edit.md).
+
 ## La prima decisione di regia
 
 Scrivi in una frase il luogo, il gesto e cosa rimane dopo il gesto. Scegli un dettaglio riconoscibile che attraversi le inquadrature. Esempio per una parola che indica il peso di una responsabilità. Una corona sospesa sopra una voragine si inclina, la torsione arriva all’ultima punta dopo l’attacco, il bordo torna orizzontale quando la voce resta sola. Le punte devono rimanere leggibili prima, durante e dopo il colpo.

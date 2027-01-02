@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roccia Vision · Monitor</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><div class="row"><strong>Roccia <b>Vision</b></strong><button id="library">Progetti ↗</button></div>
+<nav><button id="sequence">Sequenza</button><button id="object">Oggetto</button></nav>
+<div class="row"><button id="devices">Audio + MIDI</button><button id="projector">Proietta ↗</button><button id="black" hidden>Nero</button></div></header>
+<main>
+<section id="stage">
+<canvas id="canvas" tabindex="0" aria-label="Anteprima. Usa le frecce per ruotare l’oggetto o avanzare di un fotogramma."></canvas>
+<canvas id="ink" hidden aria-label="Traccia un riferimento per l’AI"></canvas>
+<div class="corner"><small id="stamp"></small><small id="tag"></small></div>
+<p id="empty" hidden></p>
+<div class="corner bottom"><small id="hint"></small><div class="row"><button id="erase" hidden>Cancella</button><button id="annotate">✎ Segna</button></div></div>
+</section>
+<aside>
+<small id="which" class="hot"></small><h1 id="name">Monitor</h1>
+<div id="spatial">
+<label id="partLabel">Parti del modello<select id="part"></select></label>
+<div id="selection" hidden><div class="row between"><output id="pin"></output><button id="clear">Togli punto</button></div><p id="xyz"></p><button id="measure">Misura da qui</button> <output id="distance"></output></div>
+<button id="touch" hidden>Ritocca parte</button>
+<div class="row between"><label for="amount" id="amountLabel">Dimensione</label><output id="value"></output></div><input id="amount" type="range" min="0" max="100">
+<details><summary>Controlli di precisione</summary>
+<label>Rotazione <output id="degrees"></output><input id="turn" type="range" min="-180" max="180"></label>
+<label>Inclinazione <output id="incline"></output><input id="tilt" type="range" min="-90" max="90"></label>
+<button id="reset">Vista iniziale</button>
+</details>
+</div>
+<div id="sculpt" hidden>
+<label>Scala della parte <output id="ratio">100%</output><input type="range" id="scale" min="10" max="300" value="100"></label>
+<small>Spostamento · unità del modello</small>
+<div class="row" id="axes">
+<label>X<input id="dx" type="number" step="any" min="-1800" max="1800" value="0"></label>
+<label>Y<input id="dy" type="number" step="any" min="-1800" max="1800" value="0"></label>
+<label>Z<input id="dz" type="number" step="any" min="-1800" max="1800" value="0"></label>
+</div>
+<p>Salvi una nuova geometria nel progetto. Le scene mantengono l’originale.</p>
+<div class="row"><button id="copyPart" class="primary">Salva copia</button><button id="comparePart">Prima</button><button id="cancelPart">Esci</button></div>
+</div>
+<div id="editing" hidden>
+<div class="row between"><span id="duration"></span><button id="exclude">Escludi</button></div>
+<label id="macro" hidden><span id="levelLabel">Dimensione</span><output id="levelValue"></output><input id="level" type="range" min="0" max="100"></label>
+<details id="trim"><summary>Taglio e camera</summary>
+<div class="row"><label>Inizio · f<input id="first" type="number" min="0"></label><label>Durata · f<input id="frames" type="number" min="1"></label></div>
+<label>Movimento<select id="camera"><option value="">Originale</option><option value="locked">Fissa</option><option value="orbit">Orbita</option><option value="dolly">Carrello</option><option value="crane">Gru</option><option value="dive">Tuffo</option><option value="unfold">Apertura</option><option value="vertigo">Vertigine</option><option value="loop">Ciclo</option></select></label>
+<div class="row"><button id="apply" class="primary">Applica</button><button id="split">Dividi qui</button></div>
+</details>
+<details id="arrange"><summary>Ordine e prese</summary>
+<div class="row"><button id="back" aria-label="Sposta prima">← Prima</button><button id="forward" aria-label="Sposta dopo">Dopo →</button></div>
+<label>Presa<select id="other"></select></label>
+<div class="row"><button id="append">Aggiungi</button><button id="replace">Sostituisci</button></div>
+</details>
+</div>
+<div class="row" id="history"><button id="undo">↶ Annulla</button><button id="compareCut" hidden>Prima</button><button id="before">Prima</button><button id="redo" aria-label="Ripeti modifica">↷</button></div>
+<button id="ask">Scopri · Copia per l’AI ↗</button>
+</aside>
+</main>
+<section id="tray">
+<div class="row" id="transport"><button class="primary" id="play">▶ Prova</button><output id="clock"></output>
+<div id="seek"><input type="range" id="scrub" min="0" max="1" value="0" aria-label="Fotogramma">
+<canvas id="beats" hidden height="16" title="Cassa in verde · Rullante in crema · Clic per andare al colpo più vicino" aria-label="Attacchi della traccia Audio"></canvas></div>
+<select id="timing" aria-label="Comportamento delle esclusioni"><option value="short">Chiudi gli spazi</option><option value="fixed">Mantieni i tempi</option></select></div>
+<div id="strip"></div></section>
+<footer><span id="message" role="status">Apro il monitor locale…</span>
+<div class="row"><span id="dirty" class="hot"></span><button id="plan">Verifica</button><button id="save" class="primary">Salva bozza</button><button id="viewSave">Salva vista</button><button id="viewLoad">Riapri vista</button></div></footer>
+<video id="video" muted hidden playsinline></video><audio id="audio" preload="auto"></audio>
+<dialog id="picker"><form method="dialog"><button aria-label="Chiudi">×</button></form>
+<small>Roccia Vision</small><h2>Progetti</h2>
+<label>Cartella Vision<select id="project"></select></label><div id="options"></div>
+<div class="row"><button id="example">Planetario 3D</button><button id="starter">Crea progetto esempio</button></div><p id="pickerNote"></p></dialog>
+<dialog id="sound"><form method="dialog"><button aria-label="Chiudi">×</button></form>
+<small class="green">Roccia Audio</small><h2>Suono e gesto</h2>
+<p id="connection">Scegli un mix o carica i tempi da Studio Audio.</p>
+<label>Mix disponibili<select id="mix"></select></label>
+<div class="row"><button id="link">Apri tempi Audio</button><button id="file">File locale</button><button id="detach">Scollega</button></div>
+<p>Da una versione salvata di Studio Audio scegli Azioni → Scarica tempi per Vision. Il collegamento vale per questa prova.</p>
+<label><input type="checkbox" id="filter"> Collega il filtro alla dimensione o all’apertura</label>
+<label><input type="checkbox" id="kick" checked> Muovi la geometria sulla cassa</label>
+<hr><small>Controller MIDI</small><p>Muovi una manopola per assegnarla al controllo della forma. Raggiungi il valore corrente per prenderne il controllo.</p>
+<div class="row"><button id="learn">Impara CC</button><button id="stopMidi">Ferma MIDI</button></div><p id="midiStatus"></p></dialog>
+<dialog id="ideas"><form method="dialog"><button aria-label="Chiudi">×</button></form><small>Selezione corrente</small><h2>Chiedi alla tua AI</h2><div class="row" id="ideasList"></div>
+<textarea id="prompt" aria-label="Richiesta modificabile"></textarea><p>Controlla il testo e incollalo nella tua chat. Nessun invio automatico.</p><div class="row"><button id="copy" class="primary">Copia testo</button><button id="stroke" hidden>Salva tratto</button></div></dialog>
+<dialog id="writer"><form method="dialog"><button aria-label="Chiudi">×</button></form><small id="saveTarget"></small><h2>Salva bozza</h2>
+<label>Nome della bozza<input id="draft" maxlength="61" autocomplete="off"></label><p id="base"></p><button id="confirm" class="primary">Salva revisione</button><p id="conflict" role="alert"></p></dialog>
+<dialog id="report"><form method="dialog"><button aria-label="Chiudi">×</button></form><small>Piano di montaggio</small><h2 id="reportTitle">Verifica</h2><p id="summary"></p><pre id="details"></pre><button id="download" class="primary">Scarica ricetta</button></dialog>
+<input type="file" id="trackInput" hidden accept="audio/*"><input type="file" id="jsonInput" hidden accept=".json">
+<script type="module" src="monitor.js"></script>
+</body></html>

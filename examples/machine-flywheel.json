@@ -1,0 +1,30 @@
+{
+ "machine": {
+  "hz": 480,
+  "motor": {"resistance": 2, "inductance": 0.02, "k": 0.08, "inertia": 0.00002, "friction": 0.0005},
+  "voltage": [[0,0],[0.2,3],[0.7,3],[1,0]],
+  "load": 0,
+  "transmission": [{"id":"output","ratio":-0.5,"friction":0.0003}],
+  "crank": {"radius":0.012,"length":0.05},
+  "thermal": {"capacity":12,"ambient":293.15,"conductance":0.8},
+  "coil": {"center":[0,0,0],"axis":[0,1,0],"radius":0.035,"turns":120},
+  "probes": [[0,0,0],[0,0.07,0]]
+ },
+ "model": {
+  "reflect":true,
+  "design":{"unit":"mm","parts":[
+   {"name":"base","at":[0,-15,0],"part":1,"size":[180,6,104],"color":"#3f495a","metal":0.7},
+   {"name":"hub","at":[-45,0,0],"part":2,"height":18,"radius":5,"density":7800,"color":"#eab16c"},
+   {"name":"arm","at":[-45,12,0],"part":3,"size":[70,4,7],"density":2700,"color":"#f2ad40"},
+   {"name":"flywheel","at":[35,0,0],"part":4,"height":10,"radius":42,"innerRadius":33,"density":2700,"color":"#7bc6c1"},
+   {"name":"bar","at":[35,7,0],"part":5,"size":[80,4,8],"density":2700,"color":"#92e8d0"}
+  ]},
+  "bindings":[
+   {"part":"hub","shaft":"motor","axis":"y"},
+   {"part":"arm","shaft":"motor","axis":"y","pivot":"hub.center"},
+   {"part":"flywheel","shaft":"output","axis":"y"},
+   {"part":"bar","shaft":"output","axis":"y","pivot":"flywheel.center"}
+  ]
+ },
+ "steps":480,"every":8
+}

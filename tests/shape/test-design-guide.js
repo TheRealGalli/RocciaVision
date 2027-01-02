@@ -7,8 +7,8 @@ import {registerShapeTools} from '../../mcp/shape-tools.js'
 
 const guide=readFileSync(new URL('../../guides/design-3d.md',import.meta.url),'utf8')
 const examples=Array.from(guide.matchAll(/\x60{3}json\s*([^\x60]+)\x60{3}/g),m=>JSON.parse(m[1]))
-assert.equal(examples.length,13)
-const lifted=structuredClone(examples[11])
+assert.equal(examples.length,16)
+const lifted=structuredClone(examples[12])
 lifted.bom.contacts={p:1}
 examples.push(lifted)
 const away=structuredClone(examples[7])
@@ -59,13 +59,20 @@ const rejected=replies.pop().result
 assert.equal(rejected.isError,true)
 assert.match(rejected.content[0].text,/bom.revision is stale or invalid/)
 assert.deepEqual(JSON.parse(replies.pop().result.content[0].text),second)
-const outputs=replies.map(r=>{
+const outputs=replies.map((r,i)=>{
  assert(!r.error&&!r.result.isError,r.result?.content[0].text)
  const content=JSON.parse(r.result.content[0].text)
+ if(i===15){
+  assert.equal(content.pass,false)
+  assert.equal(content.source,undefined)
+  assert.equal(content.checks[0].reason,'below minimum radial clearance')
+  assert(content.checks[0].fit.thermal)
+  return content
+ }
  assert(content.pass&&(content.source||content.section||content.motionBalance||content.bom))
  return content
 })
-const [base,pin,hall,frame,mass,inside,door,near,arm,bill,shell,rail,bridge,split,far,edge,outside,cut,joint]=outputs
+const [base,pin,hall,frame,mass,inside,door,near,arm,bill,stages,shell,rail,bridge,insertion,,split,far,edge,outside,cut,joint]=outputs
 assert.equal(base.parts[0].area,2200)
 assert(Math.abs(pin.source.design.params.r-4.7)<1e-9)
 assert.equal(pin.parts[1].anchors.leva.pivot[1],450)
@@ -107,6 +114,9 @@ assert.equal(bill.bom.totals.mass,null)
 assert.equal(bill.bom.totals.missingDensityCount,6)
 assert(Math.abs(bill.bom.totals.knownMass-.01603154731126872)<1e-14)
 assert.equal(bill.parts,undefined)
+assert.equal(stages.explode.path.blocked,0)
+assert.equal(insertion.explode.path.blocked,1)
+assert.equal(insertion.explode.path.first.intervals.length,2)
 assert.equal(shell.bom.surface.status,'resolved')
 assert.deepEqual(shell.bom.surface.totals,{gross:100,covered:40,exposed:60,exterior:54,cavity:6})
 assert.equal(shell.bom.surface.interfaceArea,20)
@@ -123,4 +133,4 @@ assert.equal(bridge.bom.groupCount,3)
 assert.equal(bridge.bom.contacts.counts.touching,3)
 assert.equal(bridge.balance.contactCount,2)
 assert(Math.abs(bridge.balance.margin-250)<1e-10)
-console.log('design_3d guide OK · thirteen MCP recipes, guarded pages, stale variant, support transitions, adaptive motion, section and joint')
+console.log('design_3d guide OK · sixteen MCP recipes, guarded pages, stale variant, support transitions, adaptive motion, section and joint')

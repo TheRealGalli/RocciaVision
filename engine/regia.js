@@ -38,6 +38,7 @@ function library(P){
   files.set(id,p)
   return id
  }
+ const optional=(root,rel)=>info(local(root,rel))?.isFile()?file(root,rel):undefined
  for(const project of list(P.HOME).filter(n=>/^regia-[a-f0-9]{12}$/.test(n)||n==='studio-06')){
   const root=P.dir(project)
   if(!info(root)?.isDirectory())continue
@@ -49,26 +50,43 @@ function library(P){
     kick:t.hits?.kick||[],snare:t.hits?.snare||[],timing,file:wav,url})
   }catch{}
   for(const folder of list(path.join(root,'out')).filter(k=>slug(k)&&k.endsWith('-studio')))try{
-   const dir='out/'+folder+'/',o=read(root,dir+'risultato.json'),name=folder.slice(0,-7)
-   if(o.name!==name||!slug(name))continue
-   if(info(local(root,dir+'archiviata')))continue
+   const dir='out/'+folder+'/',name=folder.slice(0,-7)
+   if(!slug(name)||info(local(root,dir+'archiviata')))continue
    const recipe=read(root,dir+'ricetta.json')
+   // A previous run may have stopped before producing its report. Keep its
+   // recipe visible, but do not assume there is a playable or editable take.
+   if(!info(local(root,dir+'risultato.json'))){
+    if(recipe.name!==name)continue
+    takes.push({project,name,kind:'recipe',recipe:file(root,dir+'ricetta.json'),
+     missing:'Risultato assente. Controlla la ricetta e le sorgenti prima di creare una nuova presa.',
+     time:info(path.join(root,dir,'ricetta.json')).mtimeMs})
+    continue
+   }
+   const o=read(root,dir+'risultato.json')
+   if(o.name!==name)continue
    const t={project,name,kind:o.kind,frames:o.frames,clock:o.clock,size:o.size,fps:o.fps,count:o.count,
     duration:o.duration,quality:o.quality,delivery:o.delivery?.status,revision:o.revision,
-    sheet:file(root,dir+'tavola.jpg'),recipe:file(root,dir+'ricetta.json'),report:file(root,dir+'risultato.json'),
+    sheet:optional(root,dir+'tavola.jpg'),recipe:file(root,dir+'ricetta.json'),report:file(root,dir+'risultato.json'),
     time:info(path.join(root,dir,'risultato.json')).mtimeMs,
     note:o.warnings?.join(' · '),preset:recipe.recipe,shot:recipe.shot}
    if(o.kind==='model')t.source=recipe.file
    if(info(local(root,dir+'locandina.jpg')))t.poster=file(root,dir+'locandina.jpg')
-   if(o.video)t.video=file(root,'out/'+name+'.mp4')
+   if(o.video)t.video=optional(root,'out/'+name+'.mp4')
+   const missing=[]
+   if(!t.sheet)missing.push('provino')
+   if(o.video&&!t.video)missing.push('video')
    if(o.set){
     if(info(local(root,'out/'+name+'/riferimenti.zip')))t.kit=file(root,'out/'+name+'/riferimenti.zip')
-    t.blend=file(root,'out/'+name+'/set.blend')
+    t.blend=optional(root,'out/'+name+'/set.blend')
+    if(!t.blend)missing.push('file Blender')
     t.passes=(o.set.controls||[]).flatMap(k=>Object.entries(k.files).map(([key,f])=>{
      check(new RegExp('^out/'+name+'/(rgb|depth|normal|mask)-[0-9]+[.]png$').test(f))
-     return {title:key+' · '+k.frame,url:file(root,f)}
-    }))
+     const url=optional(root,f)
+     if(!url&&!missing.includes('passaggi'))missing.push('passaggi')
+     return url?{title:key+' · '+k.frame,url}:null
+    })).filter(Boolean)
    }
+   if(missing.length)t.missing='Ricetta disponibile. Mancano questi file · '+missing.join(', ')+'.'
    takes.push(t)
   }catch{}
   for(const name of list(path.join(root,'out/av-edit')).filter(slug))try{
@@ -78,10 +96,16 @@ function library(P){
    const watched=info(local(root,dir+'verifica.json'))?.isFile()
    const review=watched?read(root,dir+'verifica.json'):null
    const cover=takes.find(t=>t.project===project&&t.name===plan.timeline[0].work)
+   const poster=watched?optional(root,dir+'copertina.jpg'):cover?.poster
+   const master=optional(root,dir+'edit.mp4'),reviewVideo=watched?optional(root,dir+'visione.mp4'):undefined
+   const missing=[]
+   if(!master)missing.push('master')
+   if(watched&&!reviewVideo)missing.push('video di verifica')
+   if(watched&&!poster)missing.push('copertina')
    takes.push({project,name,kind:'edit',fps:plan.fps,frames:plan.frames,size:plan.size,duration:plan.seconds,
-    sheet:watched?file(root,dir+'copertina.jpg'):cover?.sheet,poster:watched?file(root,dir+'copertina.jpg'):cover?.poster,
-    clockEdit:cover?.clock,video:file(root,dir+(watched?'visione.mp4':'edit.mp4')),report:file(root,dir+'timeline.json'),
-    master:watched?file(root,dir+'edit.mp4'):undefined,review:watched?file(root,dir+'verifica.json'):undefined,note:review?.notes?.join(' '),
+    sheet:watched?poster:cover?.sheet,poster,clockEdit:cover?.clock,video:reviewVideo||master,report:file(root,dir+'timeline.json'),
+    missing:missing.length?'Montaggio disponibile. Mancano questi file · '+missing.join(', ')+'.':undefined,
+    master:reviewVideo?master:undefined,review:watched?file(root,dir+'verifica.json'):undefined,note:review?.notes?.join(' '),
     time:info(path.join(root,dir,'timeline.json')).mtimeMs})
   }catch{}
  }
@@ -153,7 +177,7 @@ export async function startRegia(P){
    check(Array.isArray(o.cuts)&&o.cuts.length>0&&o.cuts.length<=32)
    let lead,last=0
    const shots=o.cuts.map(({project,work,end,camera})=>{
-    const t=state.takes.find(t=>t.project===project&&t.name===work&&t.kind!=='edit')
+    const t=state.takes.find(t=>t.project===project&&t.name===work&&t.kind!=='edit'&&t.clock)
     check(t&&Number.isInteger(end)&&end>last,'Controlla ordine e durata degli stacchi')
     lead??=t
     check(t.project===lead.project&&t.clock.offset===lead.clock.offset&&t.clock.music?.file===lead.clock.music?.file,'Usa prese dello stesso estratto')
@@ -172,7 +196,7 @@ export async function startRegia(P){
   const song=state.songs.find(s=>s.id===o.song)
   check(!o.song||song,'Seleziona un brano disponibile')
   check(o.duration<=60&&[16384,65536,131072,262144].includes(o.count)&&[24,25,30].includes(o.fps))
-  const project=song?.project||state.takes.find(t=>t.kind!=='edit'&&!t.clock?.music&&t.project.startsWith('regia-'))?.project||fresh()
+  const project=song?.project||state.takes.find(t=>t.kind!=='edit'&&t.clock&&!t.clock.music&&t.project.startsWith('regia-'))?.project||fresh()
   const {kind}=template
   const shot=kind==='set'?{mark:'letters'}:{mark:'letters',marks:{size:.55,pixels:.87,gain:2.4}}
   if(template.id==='scene-set-orbita')shot.set={bright:.78}
@@ -206,6 +230,29 @@ export async function startRegia(P){
   await runStudio(P,'studio_take',project,args,progress)
   return {project,name}
  }
+ let monitor,opening=false
+ async function review(request){
+  check(request&&typeof request==='object'&&!Array.isArray(request))
+  const target={}
+  if(Object.keys(request).length){
+   const {project,work,edit}=request
+   check(Object.keys(request).length===2&&typeof project==='string'&&
+    (typeof work==='string'||typeof edit==='string'))
+   const t=state.takes.find(t=>t.project===project&&t.name===(t.kind==='edit'?edit:work))
+   check(t,'Seleziona una presa disponibile in Regia.')
+   target.project=t.project
+   if(t.kind==='edit')target.edit=t.name
+   else if(info(local(P.dir(t.project),t.name+'.json'))?.isFile())target.work=t.name
+  }
+  check(!opening,'Apertura del Monitor già in corso.')
+  opening=true
+  try{
+   monitor??=await import('./monitor/server.js')
+   check(server.listening,'Sessione terminata.')
+   const {url}=await monitor.openMonitor(target)
+   return {url}
+  }finally{opening=false}
+ }
  const server=http.createServer(async(req,res)=>{
   res.setHeader('Cache-Control','no-store')
   res.setHeader('Content-Security-Policy',"default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
@@ -227,12 +274,14 @@ export async function startRegia(P){
     return json({},404)
    }
    const type=req.headers['content-type']||'',upload=type.startsWith('multipart/form-data;')
-   check(req.method==='POST'&&route==='jobs'&&req.headers.origin===origin&&(upload||type==='application/json'))
+   check(req.method==='POST'&&req.headers.origin===origin&&['monitor','jobs'].includes(route)&&
+    (type==='application/json'||route==='jobs'&&upload))
    let bytes=0,body=[]
    for await(const chunk of req){check((bytes+=chunk.length)<=(upload?32200000:131072));body.push(chunk)}
    const packet=Buffer.concat(body)
    const form=upload?await new Response(packet,{headers:{'Content-Type':type}}).formData():null
    const request=JSON.parse(upload?form.get('request'):packet)
+   if(route==='monitor')return json(await review(request))
    if(status.busy)return json({error:'Una presa è già in lavorazione'},409)
    status={busy:true,label:'In coda',fraction:0}
    json(status,202)
@@ -243,6 +292,7 @@ export async function startRegia(P){
    })
   }catch(e){if(!res.headersSent)json({error:e.message},400);else res.destroy()}
  })
+ server.once('close',()=>{if(monitor)monitor.closeMonitor().catch(e=>console.error(e.message))})
  server.listen(0,'127.0.0.1')
  await once(server,'listening')
  origin='http://127.0.0.1:'+server.address().port

@@ -1,0 +1,196 @@
+{
+  "schema": "roccia.solids.extension/1",
+  "title": "Crinale",
+  "description": "Borraccia opaca con anello da trasporto, tappo a coste e sigillo alpino in rilievo.",
+  "params": {
+    "body": {
+      "type": "color",
+      "default": "#167075",
+      "description": "Smalto del corpo"
+    },
+    "cap": {
+      "type": "color",
+      "default": "#233239",
+      "description": "Tappo, base protettiva e sigillo"
+    },
+    "accent": {
+      "type": "color",
+      "default": "#efb46f",
+      "description": "Anello, fregio e finiture metalliche"
+    },
+    "finish": {
+      "type": "number",
+      "min": 0.18,
+      "max": 0.92,
+      "default": 0.62,
+      "description": "Rugosità dello smalto"
+    },
+    "loop": {
+      "type": "number",
+      "min": 0.64,
+      "max": 0.78,
+      "default": 0.7,
+      "description": "Diametro esterno della maniglia"
+    },
+    "backdrop": {
+      "type": "color",
+      "default": "#19242d",
+      "description": "Colore di fondo"
+    },
+    "samples": {
+      "type": "integer",
+      "min": 1,
+      "max": 32,
+      "default": 3,
+      "description": "Campioni per pixel"
+    }
+  },
+  "scene": {
+    "schema": "roccia.solids/1",
+    "size": [
+      288,
+      384
+    ],
+    "fps": 24,
+    "duration": 4,
+    "samples": {
+      "$param": "samples"
+    },
+    "seed": 207,
+    "background": {
+      "$param": "backdrop"
+    },
+    "ambient": 0.23,
+    "exposure": -0.18,
+    "camera": {
+      "eye": [
+        -2.85,
+        3.7,
+        8.35
+      ],
+      "target": [
+        0,
+        2.135,
+        0
+      ],
+      "fov": 35.5,
+      "focus": 8.95
+    },
+    "lights": [
+      {
+        "position": [
+          -3.5,
+          5.3,
+          4
+        ],
+        "color": "#fff1d9",
+        "power": 86,
+        "radius": 1.55
+      },
+      {
+        "position": [
+          3.8,
+          2.7,
+          3.6
+        ],
+        "color": "#d2edff",
+        "power": 34,
+        "radius": 1.45
+      },
+      {
+        "position": [
+          2,
+          5,
+          -2.8
+        ],
+        "color": "#ffdcad",
+        "power": 75,
+        "radius": 0.85
+      }
+    ],
+    "materials": {
+      "shell": {
+        "color": {
+          "$param": "body"
+        },
+        "roughness": {
+          "$param": "finish"
+        },
+        "metalness": 0.12
+      },
+      "lid": {
+        "color": {
+          "$param": "cap"
+        },
+        "roughness": 0.52,
+        "metalness": 0.14
+      },
+      "alloy": {
+        "color": {
+          "$param": "accent"
+        },
+        "roughness": 0.265,
+        "metalness": 0.82
+      },
+      "rubber": {
+        "color": "#15181b",
+        "roughness": 0.85
+      },
+      "stone": {
+        "color": "#39474f",
+        "roughness": 0.77
+      }
+    },
+    "objects": [
+      {"id":"plinth","shape":"cylinder","material":"stone","center":[0,-0.085,0],"size":[2.96,0.17,2.96]},
+      {"id":"plinth-edge","shape":"torus","material":"alloy","center":[0,-0.06,0],"size":[2.977,0.026,2.977]},
+      {"id":"plinth-line","shape":"torus","material":"alloy","center":[0,-0.001,0],"size":[2.55,0.012,2.55]},
+      {"id":"sole","shape":"cylinder","material":"rubber","center":[0,0.065,0],"size":[1.395,0.13,1.395]},
+      {"id":"boot","shape":"cylinder","material":"lid","center":[0,0.169,0],"size":[1.512,0.17,1.512]},
+      {"id":"lower-bead","shape":"torus","material":"lid","center":[0,0.109,0],"size":[1.518,0.071,1.518]},
+      {"id":"flask","shape":"cylinder","material":"shell","center":[0,1.53,0],"size":[1.5,2.62,1.5]},
+      {"id":"heel","shape":"cylinder","material":"alloy","center":[0,0.266,0],"size":[1.517,0.033,1.517]},
+      {"id":"shoulder","shape":"sphere","material":"shell","center":[0,2.84,0],"size":[1.5,0.78,1.5]},
+      {"id":"neck","shape":"cylinder","material":"shell","center":[0,3.216,0],"size":[0.726,0.19,0.726]},
+      {"id":"lip","shape":"torus","material":"alloy","center":[0,3.291,0],"size":[0.806,0.063,0.806]},
+      {"id":"seal","shape":"cylinder","material":"rubber","center":[0,3.329,0],"size":[0.759,0.082,0.759]},
+      {"id":"collar","shape":"cylinder","material":"alloy","center":[0,3.374,0],"size":[0.883,0.052,0.883]},
+      {"id":"cap","shape":"cylinder","material":"lid","center":[0,3.58,0],"size":[0.89,0.386,0.89]},
+      {"id":"cap-crown","shape":"sphere","material":"lid","center":[0,3.769,0],"size":[0.89,0.113,0.89]},
+      {"id":"cap-edge","shape":"torus","material":"alloy","center":[0,3.748,0],"size":[0.905,0.021,0.905]},
+      {"id":"grip-1","shape":"capsule","material":"lid","center":[0,3.565,0.433],"size":[0.067,0.286,0.067]},
+      {"id":"grip-2","shape":"capsule","material":"lid","center":[0.11207,3.565,0.41825],"size":[0.067,0.286,0.067]},
+      {"id":"grip-3","shape":"capsule","material":"lid","center":[0.2165,3.565,0.37499],"size":[0.067,0.286,0.067]},
+      {"id":"grip-4","shape":"capsule","material":"lid","center":[0.30618,3.565,0.30618],"size":[0.067,0.286,0.067]},
+      {"id":"grip-5","shape":"capsule","material":"lid","center":[0.37499,3.565,0.2165],"size":[0.067,0.286,0.067]},
+      {"id":"grip-6","shape":"capsule","material":"lid","center":[0.41825,3.565,0.11207],"size":[0.067,0.286,0.067]},
+      {"id":"grip-7","shape":"capsule","material":"lid","center":[0.433,3.565,0],"size":[0.067,0.286,0.067]},
+      {"id":"grip-8","shape":"capsule","material":"lid","center":[0.41825,3.565,-0.11207],"size":[0.067,0.286,0.067]},
+      {"id":"grip-9","shape":"capsule","material":"lid","center":[0.37499,3.565,-0.2165],"size":[0.067,0.286,0.067]},
+      {"id":"grip-10","shape":"capsule","material":"lid","center":[0.30618,3.565,-0.30618],"size":[0.067,0.286,0.067]},
+      {"id":"grip-11","shape":"capsule","material":"lid","center":[0.2165,3.565,-0.37499],"size":[0.067,0.286,0.067]},
+      {"id":"grip-12","shape":"capsule","material":"lid","center":[0.11207,3.565,-0.41825],"size":[0.067,0.286,0.067]},
+      {"id":"grip-13","shape":"capsule","material":"lid","center":[0,3.565,-0.433],"size":[0.067,0.286,0.067]},
+      {"id":"grip-14","shape":"capsule","material":"lid","center":[-0.11207,3.565,-0.41825],"size":[0.067,0.286,0.067]},
+      {"id":"grip-15","shape":"capsule","material":"lid","center":[-0.2165,3.565,-0.37499],"size":[0.067,0.286,0.067]},
+      {"id":"grip-16","shape":"capsule","material":"lid","center":[-0.30618,3.565,-0.30618],"size":[0.067,0.286,0.067]},
+      {"id":"grip-17","shape":"capsule","material":"lid","center":[-0.37499,3.565,-0.2165],"size":[0.067,0.286,0.067]},
+      {"id":"grip-18","shape":"capsule","material":"lid","center":[-0.41825,3.565,-0.11207],"size":[0.067,0.286,0.067]},
+      {"id":"grip-19","shape":"capsule","material":"lid","center":[-0.433,3.565,0],"size":[0.067,0.286,0.067]},
+      {"id":"grip-20","shape":"capsule","material":"lid","center":[-0.41825,3.565,0.11207],"size":[0.067,0.286,0.067]},
+      {"id":"grip-21","shape":"capsule","material":"lid","center":[-0.37499,3.565,0.2165],"size":[0.067,0.286,0.067]},
+      {"id":"grip-22","shape":"capsule","material":"lid","center":[-0.30618,3.565,0.30618],"size":[0.067,0.286,0.067]},
+      {"id":"grip-23","shape":"capsule","material":"lid","center":[-0.2165,3.565,0.37499],"size":[0.067,0.286,0.067]},
+      {"id":"grip-24","shape":"capsule","material":"lid","center":[-0.11207,3.565,0.41825],"size":[0.067,0.286,0.067]},
+      {"id":"lug","shape":"box","material":"lid","center":[0,3.825,0],"size":[0.406,0.135,0.198],"round":0.06},
+      {"id":"loop","shape":"torus","material":"alloy","center":[0,4.102,0],"size":[{"$param":"loop"},0.083,{"$param":"loop"}],"rotation":[90,0,0]},
+      {"id":"medallion","shape":"box","material":"lid","center":[0,1.8,0.711],"size":[0.52,0.76,0.113],"round":0.046},
+      {"id":"peak-west","shape":"box","material":"alloy","center":[-0.098,1.805,0.772],"size":[0.043,0.367,0.027],"rotation":[0,0,-28],"round":0.009},
+      {"id":"peak-east","shape":"box","material":"alloy","center":[0.04,1.852,0.772],"size":[0.043,0.26,0.027],"rotation":[0,0,28],"round":0.009},
+      {"id":"ridge","shape":"box","material":"alloy","center":[0.112,1.694,0.772],"size":[0.041,0.163,0.027],"rotation":[0,0,58],"round":0.009},
+      {"id":"sun","shape":"cylinder","material":"alloy","center":[0.126,1.982,0.774],"size":[0.081,0.024,0.081],"rotation":[90,0,0]},
+      {"id":"horizon","shape":"box","material":"alloy","center":[0,1.577,0.772],"size":[0.351,0.015,0.024],"round":0.006}
+    ],
+    "tracks": [{"path":"camera.eye","ease":"smooth","keys":[[0,[-2.85,3.7,8.35]],[2,[2.85,3.95,8.35]],[4,[-2.85,3.7,8.35]]]}]
+  }
+}

@@ -1,4 +1,6 @@
 // Pure recipe generators. No project, device or filesystem access is needed.
+import {studyKinds} from '../engine/machine/studies.js'
+import {simulateMachine} from '../engine/machine/simulate.js'
 import {design3d} from '../engine/design-3d.js'
 import {seatCheck,seatCheckSchema} from '../engine/seat-check.js'
 import {profilePath} from '../engine/profile-path.js'
@@ -84,6 +86,17 @@ export function registerShapeTools(tool,{txt}){
  function pure(name,title,description,props,required,fn){
    tool(name,title,description,props,required,args=>[txt(fn(args))],true)
  }
+ pure('machine_sim','Test a machine or field','SI units. Run fixed steps of a DC motor, gears, thermal load, RLC circuit, linear actuator or charged particles. Supply machine, build or study. For contact, FEM, heat, flow, fields, damage, optics use study. Use guide machine-sim. Read machine-lab for study. Optional model connects design_3d to video tracks. Estimates only.',{
+  study:{type:'object',required:['kind','input'],additionalProperties:false,description:'SI specialist solver. Compact by default. See machine-lab.',properties:{
+   kind:{type:'string',enum:studyKinds},input:{type:'object'},full:{type:'boolean'}}},
+  build:{type:'object',description:'Standalone {design,stages:[{parts,start,end,from,turn?}],seconds?,fps?,count?} for an assembly video. Supply count with turn.'},
+  machine:{type:'object',description:'{hz,motor:{resistance,inductance,k,inertia,friction?},voltage,load,transmission,thermal,crank,coil,field,probes,particles,gravity}. All optional. Provide motor, probes or particles. Alternative {hz,circuit:{elements,output?},actuator:{mass,spring,friction,k,resistance,inductance},load}.'},
+  model:{type:'object',description:'{design,bindings:[{part,shaft,axis,pivot?}],reflect?}. Shaft motor, transmission ID or actuator (linear video). reflect adds part inertia.'},
+  steps:{type:'integer',minimum:0,maximum:100000},every:{type:'integer',minimum:1},
+  detail:{type:'string',enum:['summary','frames','pose','video']},
+  linkage:{type:'object',description:'For video with crank, {rod,slider} names, motor on Z, start at dead centre.'},
+  trails:{type:'object',description:'Optional {scale,maxPoints} for particle paths.'}
+ },[],simulateMachine)
  pure('design_3d','Solve a 3D assembly','Parametric objects and architecture. Solve anchor constraints, inspect clearances, use source in particles or particle_video when pass is true. Read design-3d.',design,['design'],design3d)
  pure('seat_check','Check a seat in section','Compare [z,radius] profiles for axial insertion, support, closing and retention at a declared tolerance. Read seat-check. Concept only, no manufacturing certification.',seatCheckSchema.properties,seatCheckSchema.required,seatCheck)
  pure('profile_path','Sweep a variable section','Create an articulated tube from XYZ points. Use source with particles, motion as set.motion in particle_video. Read profile-path.',profile,['points'],profilePath)

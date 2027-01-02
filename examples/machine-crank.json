@@ -1,0 +1,21 @@
+{
+ "machine":{
+  "hz":480,
+  "motor":{"resistance":2,"inductance":0.025,"k":0.12,"inertia":0.00015,"friction":0.001},
+  "voltage":1.1,
+  "crank":{"radius":0.012,"length":0.05}
+ },
+ "model":{
+  "design":{"unit":"mm","parts":[
+   {"name":"wheel","part":1,"at":[0,0,0],"height":6,"radius":17,"rotate":[90,0,0],"color":"#f5a442"},
+   {"name":"pin","part":2,"at":[0,12,6],"radius":2.5,"height":6,"rotate":[90,0,0]},
+   {"name":"rod","part":3,"at":[0,37,5],"size":[4,50,3],"color":"#96a5b6"},
+   {"name":"piston","part":4,"at":[0,62,0],"size":[19,12,6],"color":"#ffc86a"},
+   {"name":"railL","part":5,"at":[-11,50,0],"size":[2,40,9]},
+   {"name":"railR","part":6,"at":[11,50,0],"size":[2,40,9]}
+  ]},
+  "bindings":[{"part":"wheel","shaft":"motor","axis":"z"},{"part":"pin","shaft":"motor","axis":"z","pivot":"wheel"}]
+ },
+ "linkage":{"rod":"rod","slider":"piston"},
+ "detail":"video","every":4,"steps":480
+}

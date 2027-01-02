@@ -4,6 +4,8 @@ Avvia `node mcp/ai.js` nella cartella di Vision. Anche `ROCCIA_VISION_TOOLS=ai n
 
 Il client vede tre comandi. `vision_help` e `vision_get` leggono dati. Di base `vision_run` esegue un singolo strumento reale e può scrivere file, avviare lavori o contattare servizi. Controlla lo strumento e gli argomenti prima di approvarlo. Se il client distingue i permessi per nome, usa il profilo standard per mantenere autorizzazioni distinte. I nomi diretti e le risposte originali sono ancora disponibili a livello di protocollo. Alcuni client permettono di chiamare solo i nomi pubblicati.
 
+Per una bozza del [Monitor](monitor.md) usa `vision_run` con `tool:"monitor"` e `args.do:"read"`. Conserva `ref` e `revision`. [Prova un taglio in memoria](monitor.md#esempio-compatto-senza-scrittura) trasferendo soltanto `/draft` con `edits`. Il pannello MCP Apps è disponibile nei client compatibili tramite lo strumento diretto `monitor`.
+
 ## Cercare un comando
 
 Invia a `vision_help` una delle richieste seguenti.

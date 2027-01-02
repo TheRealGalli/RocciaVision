@@ -121,6 +121,13 @@ try{
  assert.equal(await fingerprint(full(part.file)),before)
  const movie=await run({...recipe,mode:'render',name:'intero'})
  assert.deepEqual(movie.cache,{renderedFrames:12,reusedFrames:12})
+ if(process.env.ROCCIA_AUTO_PREVIEW!=='0'){
+  const receipt=JSON.parse(fs.readFileSync(full('studio/vision-live.json')))
+  assert.equal(receipt.phase,'ready')
+  assert.equal(receipt.final,movie.file)
+  assert.equal(receipt.frames,24)
+  assert.equal(receipt.size,fs.statSync(full('studio/vision-live.jpg')).size)
+ }
  const rows=frames(movie.file)
  assert.equal(rows.length,24)
  assert.equal(new Set(rows.slice(0,12)).size,12)

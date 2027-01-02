@@ -54,10 +54,11 @@ function python(music) {
 const busy = ms => new Error('Roccia occupata dopo ' + ms + ' ms. Riprova alla fine del lavoro pesante.')
 
 // Only for standalone Vision on hosts without any Python. Never race a music lock.
-async function standalone(file, fn, ms) {
+async function standalone(file, fn, ms, signal) {
   const end = Date.now() + ms
   let fd
   while (fd === undefined) {
+    signal?.throwIfAborted()
     try { fd = fs.openSync(file, 'wx', 0o600) }
     catch (e) {
       if (e.code !== 'EEXIST') throw e
@@ -71,7 +72,8 @@ async function standalone(file, fn, ms) {
   } finally { fs.closeSync(fd); fs.unlinkSync(file) }
 }
 
-export async function withHeavyJob(label, fn, { timeoutMs = 120000 } = {}) {
+export async function withHeavyJob(label, fn, { timeoutMs = 120000, signal } = {}) {
+  signal?.throwIfAborted()
   if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 0 || timeoutMs > 2147483647) throw new Error('timeoutMs non valido')
   if (process.env.ROCCIA_MUSIC_NO_LOCK) return fn()
   const file = path.resolve(process.env.ROCCIA_MUSIC_LOCK || path.join(os.tmpdir(), 'roccia-music-heavy.lock'))
@@ -84,7 +86,7 @@ export async function withHeavyJob(label, fn, { timeoutMs = 120000 } = {}) {
   if (!bin) {
     if (discoveryError) throw discoveryError
     if (music) throw new Error('Imposta ROCCIA_VISION_PYTHON per condividere il blocco con Roccia Audio.')
-    return standalone(file + '.vision', fn, timeoutMs)
+    return standalone(file + '.vision', fn, timeoutMs, signal)
   }
   const title = String(label).replace(/[^a-zA-Z0-9._ -]/g, '_').slice(0, 90)
   const child = spawn(bin, ['-I', '-S', '-c', helper, file, title, String(process.pid), String(timeoutMs)],
@@ -93,9 +95,15 @@ export async function withHeavyJob(label, fn, { timeoutMs = 120000 } = {}) {
   child.stderr.on('data', data => { why = (why + data).slice(-600) })
   child.stdin.on('error', () => {}) // close status below is authoritative
   const closed = new Promise(resolve => child.once('close', code => resolve({ code, released })))
+  // Only cancel the helper while waiting. During the job keep the lock
+  // until the renderer has closed its writers and released the device.
+  const interrupt=()=>child.kill()
+  signal?.addEventListener('abort',interrupt,{once:true})
   try {
     const first = await Promise.race([once(child, 'error').then(([error]) => ({ error })),
       once(child.stdout, 'data').then(([data]) => ({ ready: data.toString().trim() === 'ready' })), closed])
+    signal?.removeEventListener('abort',interrupt)
+    signal?.throwIfAborted()
     if (first.error) throw first.error
     if (first.code === 75) throw busy(timeoutMs)
     if (!first.ready) throw new Error('Blocco Roccia non disponibile. ' + why)
@@ -103,6 +111,7 @@ export async function withHeavyJob(label, fn, { timeoutMs = 120000 } = {}) {
     if (child.exitCode !== null || child.signalCode) throw new Error('Blocco Roccia perso durante il lavoro.')
     return result
   } finally {
+    signal?.removeEventListener('abort',interrupt)
     released = true
     child.stdin.end()
     const exit = await closed

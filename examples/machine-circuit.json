@@ -1,0 +1,12 @@
+{
+ "machine":{
+  "hz":4000,
+  "circuit":{"output":"coil","elements":[
+    {"id":"source","kind":"V","a":"supply","b":"0","value":4},
+    {"id":"line","kind":"R","a":"supply","b":"coil","value":2},
+    {"id":"filter","kind":"C","a":"coil","b":"0","value":0.001}
+  ]},
+  "actuator":{"mass":0.02,"spring":200,"friction":2,"k":2,"resistance":2,"inductance":0.01}
+ },
+ "steps":4000
+}

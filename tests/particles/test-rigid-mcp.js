@@ -30,7 +30,16 @@ async function call(name,args,refusal){
 }
 try{
  const guide=await call('guide',{topic:'granular'})
- const [catalog,film,design,partition]=[...guide.matchAll(/```json\s*([^`]+)```/g)].slice(1).map(m=>JSON.parse(m[1]))
+ const sectionRecipe=(heading,index=0)=>{
+   const section=guide.split('## '+heading)[1]?.split('\n## ')[0]
+   const data=section&&[...section.matchAll(/```json\s*([^`]+)```/g)][index]
+   assert(data,'Missing example '+index+' in '+heading)
+   return JSON.parse(data[1])
+ }
+ const catalog=sectionRecipe('Un solo calcolo per le camere')
+ const film=sectionRecipe('Un solo calcolo per le camere',1)
+ const design=sectionRecipe('Dalle quote alla caduta')
+ const partition=sectionRecipe('Dividere un modello esistente')
  const cuts=JSON.parse(guide.split('## Tagli non uniformi')[1].match(/```json\s*([^`]+)```/)[1])
  const irregular=await call('particle_catalog',cuts)
  assert.deepEqual(irregular.fracture.masses.map(x=>Math.round(x*10)),[4,9,7,4,9,7])
