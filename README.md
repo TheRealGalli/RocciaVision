@@ -33,9 +33,9 @@ Roccia Vision is an open-source engine for particle animation, 3D design and phy
 
 ### Roccia Karats · RE01
 
-[![RE01, silver mask, emeralds in orbit and the silver breaking into points](https://rocciamcp.com/demo/re01.jpg)](https://rocciamcp.com/demo/re01.mp4)
+[![RE01, silver mask, emeralds in orbit and the silver breaking into points](https://rocciamcp.com/demo/re01.jpg)](https://rocciamcp.com/demo/re01.mp4?v=09)
 
-**[▶ Watch Il Sigillo with vocals and music · 2:18](https://rocciamcp.com/demo/re01.mp4)** · [Open Studio → Demo → Vision](https://rocciamcp.com/)
+**[▶ Watch Il Sigillo · Discesa 09 with vocals and music · 2:18](https://rocciamcp.com/demo/re01.mp4?v=09)** · [Open Studio → Demo → Vision](https://rocciamcp.com/)
 
 A silver mask holds 79 emeralds. The first request was to reveal it on the first word of the song. Then came a change in chat. Keep the centre stone still, send the other 78 into orbit, and bring each one back to its own seat.
 
@@ -43,9 +43,11 @@ A silver mask holds 79 emeralds. The first request was to reveal it on the first
 | --- | --- | --- |
 | 1,986,804 points in 565 groups | 4,140 frames at 1080 × 1920, 30 fps | Apple M1, 8 GB RAM |
 
-[**Before · Velo 06**](https://rocciamcp.com/demo/re01-06.mp4) · [**After · Danza 07 at 01:00**](https://rocciamcp.com/demo/re01.mp4#t=60)
+In the final film [Discesa 09 at 01:08](https://rocciamcp.com/demo/re01.mp4?v=09#t=68), the camera follows the emeralds back into their settings. **272 of 4,140 frames** changed from Volo 08. The other 93.4% of the frames and the audio track stayed identical.
 
-The first link shows a silent 15.2-second excerpt. The second opens the same moment in the finished film. Two short spans changed, the orbit and the closing signature. The production reused **3,319 frames (80.2%)** from the previous cut and rendered 821 again. The audio track stayed identical.
+[**Before · Velo 06**](https://rocciamcp.com/demo/re01-06.mp4) · [**After · Discesa 09 at 01:00**](https://rocciamcp.com/demo/re01.mp4?v=09#t=60)
+
+The first link shows a silent 15.2-second excerpt. The second opens the same moment in the finished film.
 
 With the model and song already prepared, the full Velo 06 pass took **about 26 minutes** from chat request to delivery. The Danza 07 revision took **about 12 minutes**. These are elapsed times from one production, excluding earlier design and tests. The artist directed the changes in chat without opening a 3D application or a video editor.
 
